@@ -1,6 +1,6 @@
 # 3.0.0
 
-A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. Built with TypeScript 7.1; tests run on Node's own test runner.
+A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. Built with TypeScript 7.1; tests run on Jest and are reported by this reporter.
 
 ## Breaking changes
 - Requires Node 26 or later and Jest 30 (`peerDependencies`).

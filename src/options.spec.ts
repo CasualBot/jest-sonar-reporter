@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { resolveOptions, resolveOutputPath } from './options.ts';
+import { afterEach, beforeEach, describe, it, jest } from '@jest/globals';
+import { resolveOptions, resolveOutputPath, type Options } from './options.ts';
 
 const originalEnv = process.env;
+const readme = readFileSync(path.resolve('README.md'), 'utf8');
 let directory: string;
 
 const writePackageJson = (content: string) => writeFileSync(path.join(directory, 'package.json'), content);
-const runIn = (cwd: string) => mock.method(process, 'cwd', () => cwd);
+const runIn = (cwd: string) => jest.spyOn(process, 'cwd').mockReturnValue(cwd);
 
 beforeEach(() => {
   directory = mkdtempSync(path.join(os.tmpdir(), 'sonar-options-'));
@@ -20,7 +21,7 @@ beforeEach(() => {
 
 afterEach(() => {
   process.env = originalEnv;
-  mock.restoreAll();
+  jest.restoreAllMocks();
   rmSync(directory, { recursive: true, force: true });
 });
 
@@ -70,10 +71,10 @@ describe('resolveOptions', () => {
 
   it('warns and carries on when package.json is not valid JSON', () => {
     writePackageJson('{');
-    const warn = mock.method(console, 'warn', () => {});
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
     assert.equal(resolveOptions().outputName, 'jest-sonar.xml');
-    assert.match(String(warn.mock.calls[0]?.arguments[0]), /package\.json/);
+    assert.match(String(warn.mock.calls[0]?.[0]), /package\.json/);
   });
 });
 
@@ -97,4 +98,19 @@ describe('resolveOutputPath', () => {
   it('makes a unique name on request', () => {
     assert.match(path.basename(resolve({ uniqueOutputName: true })), /^jest-sonar-reporter-[0-9a-f-]{36}\.xml$/);
   });
+});
+
+it('#6: every option and environment variable in the README takes effect', () => {
+  const rows = [...readme.matchAll(/^\| `(\w+)` \| `(JEST_SONAR_\w+)` \|/gm)];
+  const defaults = resolveOptions();
+
+  assert.equal(rows.length, 8);
+  for (const [, name = '', variable = ''] of rows) {
+    const option = name as keyof Options;
+    const value = typeof defaults[option] === 'boolean' ? true : 'documented';
+    assert.equal(resolveOptions({ [option]: value })[option], value);
+    process.env = { [variable]: String(value) };
+    assert.equal(resolveOptions()[option], value);
+    process.env = {};
+  }
 });

@@ -1,5 +1,6 @@
 // The integration tests trust this reader to reject bad reports, so it is tested too.
-const { parseXml } = require('./helpers.cjs');
+import { expect, it } from '@jest/globals';
+import { parseXml } from './helpers.ts';
 
 it.each(['<a></a>', '<a></a >', '<a></a\n>', '<a></a\t\n >'])('accepts the closing tag in %j', (xml) => {
   expect(parseXml(xml)).toMatchObject({ name: 'a', children: [] });

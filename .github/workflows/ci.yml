@@ -33,9 +33,6 @@ jobs:
       - name: Run tests with coverage
         run: npm run test:coverage
 
-      - name: Run integration tests
-        run: npm run test:integration
-
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
         with:

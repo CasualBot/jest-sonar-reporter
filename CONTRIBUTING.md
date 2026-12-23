@@ -10,16 +10,15 @@ You need Node 26 or later.
 npm ci
 npm run lint
 npm run test:coverage
-npm run test:integration
 ```
 
 Two TypeScript versions are installed on purpose: TypeScript 7 (`tsc`) type checks and builds, and TypeScript 6 is installed as `typescript` for typescript-eslint, which does not support 7 yet.
 
-`npm run test:integration` runs the Jest tests in `integration/` against the built package. All three must pass; CI runs them on every pull request, the integration tests on Windows too. Unit test coverage is held at 100% for lines, branches and functions.
+`npm run test:coverage` runs every test in Jest and reports the run through the built reporter. `npm run test:integration` runs only `integration/`, which packs the package and installs it into temporary projects. Both commands above must pass; CI runs them on every pull request, the integration tests on Windows too. Coverage is held at 100% for statements, lines, branches and functions.
 
 ## Changes
 
-- Add or update a test for any change in behaviour. Unit tests sit next to the source (`src/*.spec.ts`); `integration/` runs the built package in real Jest runs. A bug fix gets a test in `integration/regressions.test.cjs` named after its issue.
+- Add or update a test for any change in behaviour. Unit tests sit next to the source (`src/*.spec.ts`); `integration/` runs the packed package in real Jest runs. A bug fix gets a test in `integration/regressions.test.ts` named after its issue.
 - The package has no runtime dependencies. Discuss any new dependency, runtime or development, in an issue first.
 - The report must stay readable by SonarQube's [generic test execution format](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/test-coverage/generic-test-data).
 - Use [Conventional Commits](https://www.conventionalcommits.org/), and mark breaking changes with `!` and a `BREAKING CHANGE:` footer.

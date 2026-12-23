@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { describe, it, mock } from 'node:test';
+import { describe, it, jest } from '@jest/globals';
 import type { Options } from './options.ts';
 import { buildReport } from './report.ts';
 import type { AggregatedResult, AssertionResult, TestResult } from './types.ts';
@@ -115,12 +115,12 @@ describe('buildReport', () => {
   });
 
   it('leaves out a file whose path XML cannot hold, and says so', () => {
-    const warn = mock.method(console, 'warn', () => {});
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
     const xml = buildReport(results([assertion()], { testFilePath: path.resolve('src/a\u0001.spec.ts') }), options());
 
     assert.equal(xml, '<testExecutions version="1"/>\n');
-    assert.match(String(warn.mock.calls[0]?.arguments[0]), /a\\u0001\.spec\.ts/);
-    mock.restoreAll();
+    assert.match(String(warn.mock.calls[0]?.[0]), /a\\u0001\.spec\.ts/);
+    jest.restoreAllMocks();
   });
 });

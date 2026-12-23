@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, it, mock } from 'node:test';
+import { afterEach, beforeEach, it, jest } from '@jest/globals';
 import * as entry from './index.ts';
 
 const JestSonarReporter = entry.default;
@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  mock.restoreAll();
+  jest.restoreAllMocks();
   rmSync(directory, { recursive: true, force: true });
 });
 
@@ -29,7 +29,7 @@ it('writes the report when a run completes, creating directories', () => {
 });
 
 it('works as a testResultsProcessor and hands the results back', () => {
-  mock.method(process, 'cwd', () => directory);
+  jest.spyOn(process, 'cwd').mockReturnValue(directory);
 
   assert.equal(JestSonarReporter(results), results);
   assert.equal(readFileSync(path.join(directory, 'jest-sonar.xml'), 'utf8'), emptyReport);

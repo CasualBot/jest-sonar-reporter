@@ -1,5 +1,7 @@
-const path = require('node:path');
-const { reporter, createProject, removeProjects, runJest, readReport, statuses } = require('./helpers.cjs');
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterAll, describe, expect, it } from '@jest/globals';
+import { createProject, PACKAGE, readReport, removeProjects, root, runJest, statuses } from './helpers.ts';
 
 afterAll(removeProjects);
 
@@ -11,25 +13,31 @@ describe('sum', () => {
 `;
 
 const options = { outputDirectory: 'coverage', relativePaths: true };
-const entry = ['default', [reporter, options]];
-const literal = JSON.stringify(entry);
+const entry = ['default', [PACKAGE, options]];
+const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
 
-describe('configuration styles', () => {
-  const styles = {
-    'package.json jest key': { 'package.json': { jest: { transform: {}, reporters: entry } } },
-    'jest.config.js': { 'package.json': {}, 'jest.config.js': `module.exports = { transform: {}, reporters: ${literal} };` },
-    'jest.config.mjs': { 'package.json': {}, 'jest.config.mjs': `export default { transform: {}, reporters: ${literal} };` },
-    'jest.config.ts': {
-      'package.json': {},
-      'jest.config.ts': `const config: { transform: object; reporters: any[] } = { transform: {}, reporters: ${literal} };\nexport default config;`,
-    },
-    'testResultsProcessor with the package.json key': {
-      'package.json': { jest: { transform: {}, testResultsProcessor: reporter }, '@casualbot/jest-sonar-reporter': options },
-    },
+/** The first code block after the README line that starts with `lead`, so the docs are what gets run. */
+function documented(lead: string): string {
+  const block = new RegExp('```\\w+\\n([\\s\\S]*?)```').exec(readme.slice(readme.indexOf(`\n${lead}`)));
+  if (!readme.includes(`\n${lead}`) || !block) throw new Error(`no README example after "${lead}"`);
+  return block[1]!;
+}
+
+describe('the configurations in the README', () => {
+  const javascript = () => documented('`jest.config.js`');
+  const styles: Record<string, () => Record<string, string>> = {
+    'jest.config.ts': () => ({ 'package.json': '{}', 'jest.config.ts': documented('`jest.config.ts`:') }),
+    'jest.config.js as an ES module': () => ({ 'package.json': '{"type":"module"}', 'jest.config.js': javascript() }),
+    'jest.config.js as CommonJS': () => ({
+      'package.json': '{}',
+      'jest.config.js': javascript().replace('export default', 'module.exports ='),
+    }),
+    'the package.json jest key': () => ({ 'package.json': documented('`package.json`:') }),
+    testResultsProcessor: () => ({ 'package.json': documented('`testResultsProcessor` still works') }),
   };
 
   it.each(Object.entries(styles))('writes a valid report from %s', (_, files) => {
-    const project = createProject({ ...files, 'sum.test.js': sum });
+    const project = createProject({ ...files(), 'sum.test.js': sum });
 
     const run = runJest(project);
 
@@ -38,11 +46,13 @@ describe('configuration styles', () => {
     expect(report.map((file) => file.path)).toEqual(['sum.test.js']);
     expect(statuses(report)).toEqual({ 'sum adds': 'passed', 'sum fails': 'failure' });
   });
+});
 
+describe('other ways to configure it', () => {
   it('writes a valid report when named on the command line', () => {
     const project = createProject({ 'package.json': { jest: { transform: {} } }, 'sum.test.js': sum });
 
-    runJest(project, ['--reporters=default', `--reporters=${reporter}`]);
+    runJest(project, ['--reporters=default', `--reporters=${PACKAGE}`]);
 
     expect(statuses(readReport(path.join(project, 'jest-sonar.xml')))).toEqual({ 'sum adds': 'passed', 'sum fails': 'failure' });
   });
@@ -57,8 +67,8 @@ describe('configuration styles', () => {
 });
 
 describe('awkward cases', () => {
-  const config = { transform: {}, reporters: [[reporter, { ...options, reportTestSuiteErrors: true }]] };
-  const run = (files, jestConfig = config) => {
+  const config = { transform: {}, reporters: [[PACKAGE, { ...options, reportTestSuiteErrors: true }]] };
+  const run = (files: Record<string, string>, jestConfig: object = config) => {
     const project = createProject({ 'package.json': { jest: jestConfig }, ...files });
     runJest(project);
     return readReport(path.join(project, 'coverage', 'jest-sonar.xml'));
@@ -73,7 +83,7 @@ describe('awkward cases', () => {
     });
 
     expect(statuses(report)).toEqual({ '<a> & "b" ]]>  red 🎉': 'passed', throws: 'failure' });
-    expect(report[0].cases[1].message).toBe('Error: </failure> & \u0001 done'.replace('\u0001', ''));
+    expect(report[0]!.cases[1]!.message).toBe('Error: </failure> & \u0001 done'.replace('\u0001', ''));
   });
 
   it('reports every file', () => {
@@ -111,7 +121,7 @@ describe('awkward cases', () => {
       'retry.test.js': "jest.retryTimes(2); let n = 0; it('flaky', () => expect(++n).toBe(2));",
     });
 
-    expect(report[0].cases).toEqual([expect.objectContaining({ name: 'flaky', status: 'passed' })]);
+    expect(report[0]!.cases).toEqual([expect.objectContaining({ name: 'flaky', status: 'passed' })]);
   });
 
   it('keeps the whole describe path of deeply nested and generated tests', () => {
@@ -133,7 +143,7 @@ describe('awkward cases', () => {
     });
 
     expect(report.map((file) => file.path)).toEqual([deep]);
-    const names = report[0].cases.map((c) => c.name);
+    const names = report[0]!.cases.map((c) => c.name);
     expect(names).toContain(`${Array.from({ length: 12 }, (_, i) => `level${i + 1}`).join(' ')} leaf`);
     expect(names.filter((name) => name.startsWith('table '))).toEqual(
       [1, 2].flatMap((row) => ['x', 'y'].flatMap((column) => [true, false].map((cell) => `table ${row} column ${column} cell ${cell}`))),
