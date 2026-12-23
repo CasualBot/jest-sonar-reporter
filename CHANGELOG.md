@@ -1,3 +1,11 @@
+# Unreleased
+
+Report output changes in these cases:
+
+- Characters that XML cannot hold are removed from names, messages and paths. Before, one of them made SonarQube reject the whole report.
+- `reportTestSuiteErrors` now adds an `<error>` for a test file that could not run. Before, it did nothing.
+- `relativePaths: "false"` now keeps absolute paths. Before, it turned relative paths on.
+
 # 2.4.0 
 - Fix package name in README (scanner -> reporter) #23
 - Add files to solve NPM 10 lib/src strip problem #22
