@@ -67,7 +67,8 @@ jobs:
           node-version: 18.x
 
       - name: Check that the built reporter runs there
-        run: node -e "require('./lib/index.js')({ testResults: [] })"
+        run: |
+          node -e "require('./lib/index.js')({ testResults: [] })"
         env:
           JEST_SONAR_OUTPUT_FILE: ${{ runner.temp }}/oldest-node.xml
 
