@@ -1,3 +1,23 @@
+# 3.0.0
+
+A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. Built with TypeScript 7.1; tests run on Node's own test runner.
+
+## Breaking changes
+- Requires Node 26 or later and Jest 30 (`peerDependencies`).
+- The package is now an ES module. `require()` still returns the reporter.
+- Removed `formatForSonar56` (`JEST_SONAR_56_FORMAT`): the `<unitTest>` root is deprecated by SonarQube.
+- Removed options that 2.x accepted but never applied to the report: `suiteName`, `suiteNameTemplate`, `classNameTemplate`, `titleTemplate`, `ancestorSeparator`, `addFileAttribute`, `includeConsoleOutput`, `includeShortConsoleOutput`, `usePathForSuiteName`, `testSuitePropertiesFile` and their environment variables.
+- A boolean option is on only for `true` or `"true"`. In 2.x, `relativePaths` and `formatForSonar56` were on for any non-empty string, including `"false"`.
+- A failed test now has one `<failure>` element holding every message. SonarQube reads only the first.
+- Importing deep paths such as `lib/src/...` is no longer possible.
+
+## Fixes
+- Control characters in test names or failure messages no longer make SonarQube reject the whole report.
+- `reportTestSuiteErrors`, `noStackTrace` and `uniqueOutputName: true` (as a boolean) now work.
+- `disabled` tests are reported as skipped instead of passed.
+- Durations are always whole, non-negative milliseconds.
+- No runtime dependencies (`xml` and `mkdirp` are gone).
+
 # 2.4.0 
 - Fix package name in README (scanner -> reporter) #23
 - Add files to solve NPM 10 lib/src strip problem #22
