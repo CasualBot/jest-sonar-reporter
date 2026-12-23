@@ -113,4 +113,36 @@ describe('awkward cases', () => {
 
     expect(report[0].cases).toEqual([expect.objectContaining({ name: 'flaky', status: 'passed' })]);
   });
+
+  it('keeps the whole describe path of deeply nested and generated tests', () => {
+    const deep = path.join('src', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'deep.test.js');
+    const report = run({
+      [deep]: `
+        const levels = Array.from({ length: 12 }, (_, i) => 'level' + (i + 1));
+        const nest = ([name, ...rest], body) => describe(name, () => (rest.length ? nest(rest, body) : body()));
+        nest(levels, () => it('leaf', () => {}));
+        describe('left', () => { it('same title', () => {}); });
+        describe('right', () => { it('same title', () => expect(1).toBe(2)); });
+        describe.each([1, 2])('table %i', (row) => {
+          describe.each(['x', 'y'])('column %s', (column) => {
+            it.each([true, false])('cell %s', () => {});
+          });
+        });
+        describe('outer', () => { describe.skip('skipped', () => { describe('inner', () => { it('never', () => {}); }); }); });
+      `,
+    });
+
+    expect(report.map((file) => file.path)).toEqual([deep]);
+    const names = report[0].cases.map((c) => c.name);
+    expect(names).toContain(`${Array.from({ length: 12 }, (_, i) => `level${i + 1}`).join(' ')} leaf`);
+    expect(names.filter((name) => name.startsWith('table '))).toEqual(
+      [1, 2].flatMap((row) => ['x', 'y'].flatMap((column) => [true, false].map((cell) => `table ${row} column ${column} cell ${cell}`))),
+    );
+    expect(statuses(report)).toMatchObject({
+      'left same title': 'passed',
+      'right same title': 'failure',
+      'outer skipped inner never': 'skipped',
+    });
+    expect(names).toHaveLength(12);
+  });
 });
