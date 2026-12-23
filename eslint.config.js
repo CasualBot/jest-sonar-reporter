@@ -5,6 +5,7 @@ const tseslint = require('typescript-eslint');
 
 module.exports = tseslint.config(
   { ignores: ['lib/', 'coverage/', '**/*.d.ts', '**/*.config.js'] },
+  { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
