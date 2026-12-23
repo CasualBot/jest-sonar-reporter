@@ -46,23 +46,27 @@ function decode(value) {
 /** Parses the XML subset the report uses and throws on anything that is not well formed. */
 function parseXml(xml) {
   assert.doesNotMatch(xml, /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u, 'character XML 1.0 forbids');
-  const token = /<\/([A-Za-z]+)\s*>|<([A-Za-z]+)((?: [a-z]+="[^"<]*")*)(\/?)>|([^<]+)/y;
+  // Split into tags and text first, then judge each tag, so no spelling of a tag slips between the two.
+  const token = /<([^<>]*)>|([^<]+)/y;
   const root = { children: [], text: '' };
   const stack = [root];
   while (token.lastIndex < xml.length) {
     const at = token.lastIndex;
     const match = token.exec(xml);
     assert.ok(match, `malformed XML at ${at}: ${xml.slice(at, at + 60)}`);
-    const [, closing, name, attributes, selfClosing, text] = match;
-    if (closing) {
-      assert.equal(closing, stack.pop().name, 'mismatched closing tag');
-    } else if (name) {
+    const [, tag, text] = match;
+    if (text !== undefined) {
+      stack.at(-1).text += decode(text);
+    } else if (tag.startsWith('/')) {
+      assert.equal(tag.slice(1).trimEnd(), stack.pop().name, 'mismatched closing tag');
+    } else {
+      const opening = /^([A-Za-z]+)((?: [a-z]+="[^"]*")*)(\/?)$/.exec(tag);
+      assert.ok(opening, `malformed tag <${tag}>`);
+      const [, name, attributes, selfClosing] = opening;
       const pairs = [...attributes.matchAll(/ ([a-z]+)="([^"]*)"/g)].map(([, key, value]) => [key, decode(value)]);
       const element = { name, attributes: Object.fromEntries(pairs), children: [], text: '' };
       stack.at(-1).children.push(element);
       if (!selfClosing) stack.push(element);
-    } else {
-      stack.at(-1).text += decode(text);
     }
   }
   assert.equal(stack.length, 1, 'unclosed element');
