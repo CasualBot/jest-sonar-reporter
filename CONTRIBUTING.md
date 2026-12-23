@@ -29,14 +29,7 @@ Two TypeScript versions are installed on purpose: TypeScript 7 (`tsc`) type chec
 
 ## Releasing
 
-Releases are manual: **Actions**, then **Publish to npm**, then **Run workflow**. Pick the branch and the bump, run it once with **Dry run** ticked, then again without.
-
-| Line | Branch to pick | Bump | npm tag |
-| --- | --- | --- | --- |
-| 3.x | `main` | `major` for 3.0.0, then `patch` or `minor` | `latest` |
-| 2.x | `2.x` | `patch` or `minor` | `latest-2` |
-
-Each branch refuses a version outside its own line, so the `v2.*` and `v3.*` git tags cannot collide. Install a 2.x release with `npm install @casualbot/jest-sonar-reporter@latest-2`.
+2.x and 3.x are released separately. The steps are in [RELEASE.md](RELEASE.md).
 
 ## AI assistance
 

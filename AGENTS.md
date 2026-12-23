@@ -1,6 +1,6 @@
 # Agent notes
 
-A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRIBUTING.md` first; its rules apply to agents too.
+A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRIBUTING.md` first; its rules apply to agents too. Before anything to do with a release, read [`RELEASE.md`](RELEASE.md).
 
 ## Commands
 
