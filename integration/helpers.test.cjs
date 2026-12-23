@@ -17,3 +17,12 @@ it.each([
 ])('rejects %j', (xml, reason) => {
   expect(() => parseXml(xml)).toThrow(reason);
 });
+
+it.each(['&#0;', '&#55296;', '&#65534;'])('rejects the forbidden character reference %s', (reference) => {
+  expect(() => parseXml(`<a b="x${reference}"/>`)).toThrow('character reference outside XML 1.0');
+  expect(() => parseXml(`<a>${reference}</a>`)).toThrow('character reference outside XML 1.0');
+});
+
+it('accepts an allowed reference and an escaped ampersand', () => {
+  expect(parseXml('<a b="&#9;&amp;#0;"/>').attributes.b).toBe('\t&#0;');
+});

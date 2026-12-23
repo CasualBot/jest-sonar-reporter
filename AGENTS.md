@@ -7,7 +7,7 @@ A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRI
 - `npm run lint`: ESLint with type-aware typescript-eslint
 - `npm test`: type check, build, unit and integration tests
 - `npm run test:integration`: Jest runs against the built package; this run writes its own report with the reporter
-- `npm run test:coverage`: the same, with the 100% gate
+- `npm run test:coverage`: type check, build and unit tests with the 100% coverage gate; run `npm run test:integration` as well
 
 ## Layout
 

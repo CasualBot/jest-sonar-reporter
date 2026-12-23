@@ -14,6 +14,9 @@ const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;
 
 const clean = (value: string) => stripVTControlCharacters(value).replace(INVALID_XML_CHARS, '');
 
+/** True when `value` survives the XML writer unchanged. */
+export const isRepresentable = (value: string): boolean => clean(value) === value;
+
 const escapeWith = (value: string, pattern: RegExp) =>
   clean(value).replace(pattern, (char) => ENTITIES[char] ?? `&#${char.codePointAt(0)};`);
 

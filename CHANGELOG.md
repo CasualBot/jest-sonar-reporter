@@ -12,7 +12,7 @@ A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. B
 - Importing deep paths such as `lib/src/...` is no longer possible.
 
 ## Fixes
-- Control characters in test names or failure messages no longer make SonarQube reject the whole report.
+- Control characters in test names or failure messages no longer make SonarQube reject the whole report. A test file whose own path has such characters is left out with a warning.
 - `reportTestSuiteErrors`, `noStackTrace` and `uniqueOutputName: true` (as a boolean) now work.
 - `disabled` tests are reported as skipped instead of passed.
 - Durations are always whole, non-negative milliseconds.

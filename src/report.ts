@@ -2,7 +2,7 @@ import path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import type { Options } from './options.ts';
 import type { AggregatedResult, AssertionResult, TestResult } from './types.ts';
-import { toXml, type XmlElement } from './xml.ts';
+import { isRepresentable, toXml, type XmlElement } from './xml.ts';
 
 const SKIPPED = new Set<string>(['pending', 'skipped', 'todo', 'disabled']);
 
@@ -54,9 +54,14 @@ function suiteError(suite: TestResult, filePath: string, options: Options): XmlE
 /** Builds a SonarQube generic test execution report. */
 export function buildReport(results: AggregatedResult, options: Options): string {
   const root = path.resolve(options.projectRoot ?? '.');
-  const files = results.testResults.map((suite): XmlElement => {
+  const files = results.testResults.flatMap((suite): XmlElement[] => {
     const filePath = options.relativePaths ? path.relative(root, suite.testFilePath) : suite.testFilePath;
-    return {
+    // SonarQube finds the test file by this path, so an altered one would be worse than none.
+    if (!isRepresentable(filePath)) {
+      console.warn(`jest-sonar-reporter: left out ${JSON.stringify(filePath)}: its path has characters XML cannot hold.`);
+      return [];
+    }
+    return [{
       name: 'file',
       attributes: { path: filePath },
       children: [
@@ -64,7 +69,7 @@ export function buildReport(results: AggregatedResult, options: Options): string
         // `testExecError` with results means something such as an `afterAll` hook threw.
         ...(suite.testResults.length === 0 || suite.testExecError ? suiteError(suite, filePath, options) : []),
       ],
-    };
+    }];
   });
   return `${toXml({ name: 'testExecutions', attributes: { version: 1 }, children: files })}\n`;
 }

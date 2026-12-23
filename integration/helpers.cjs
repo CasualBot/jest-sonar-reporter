@@ -37,15 +37,21 @@ function runJest(directory, args = [], env = {}) {
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"' };
+const XML_CHARS = /^[\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]*$/u;
 
 function decode(value) {
   assert.doesNotMatch(value, /&(?!(?:amp|lt|gt|quot|#\d+);)/, 'unescaped "&"');
-  return value.replace(/&(?:#(\d+)|(\w+));/g, (_, code, name) => (code ? String.fromCodePoint(Number(code)) : ENTITIES[name]));
+  return value.replace(/&(?:#(\d+)|(\w+));/g, (_, code, name) => {
+    if (!code) return ENTITIES[name];
+    const character = String.fromCodePoint(Number(code));
+    assert.match(character, XML_CHARS, 'character reference outside XML 1.0');
+    return character;
+  });
 }
 
 /** Parses the XML subset the report uses and throws on anything that is not well formed. */
 function parseXml(xml) {
-  assert.doesNotMatch(xml, /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u, 'character XML 1.0 forbids');
+  assert.match(xml, XML_CHARS, 'character XML 1.0 forbids');
   // Split into tags and text first, then judge each tag, so no spelling of a tag slips between the two.
   const token = /<([^<>]*)>|([^<]+)/y;
   const root = { children: [], text: '' };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import type { Options } from './options.ts';
 import { buildReport } from './report.ts';
 import type { AggregatedResult, AssertionResult, TestResult } from './types.ts';
@@ -112,5 +112,15 @@ describe('buildReport', () => {
 
     assert.ok(xml.includes('<testCase name="sum adds" duration="5"/>'), xml);
     assert.ok(xml.includes('<error message="teardown failed">'), xml);
+  });
+
+  it('leaves out a file whose path XML cannot hold, and says so', () => {
+    const warn = mock.method(console, 'warn', () => {});
+
+    const xml = buildReport(results([assertion()], { testFilePath: path.resolve('src/a\u0001.spec.ts') }), options());
+
+    assert.equal(xml, '<testExecutions version="1"/>\n');
+    assert.match(String(warn.mock.calls[0]?.arguments[0]), /a\\u0001\.spec\.ts/);
+    mock.restoreAll();
   });
 });
