@@ -3,7 +3,7 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jest-sonar-reporter&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jest-sonar-reporter)
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=jest-sonar-reporter&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=jest-sonar-reporter)
 
-`@casualbot/jest-sonar-reporter` writes Jest results in SonarQube's [generic test execution format](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/test-coverage/generic-test-data) (SonarQube Server and Cloud). It is derived from Christian W.'s [original work](https://github.com/3dmind/jest-sonar-reporter).
+`@casualbot/jest-sonar-reporter` writes Jest results in SonarQube's generic test execution format, documented for [SonarQube Server](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/test-coverage/generic-test-data) and [SonarQube Cloud](https://docs.sonarsource.com/sonarqube-cloud/enriching/test-coverage/generic-test-data). It is derived from Christian W.'s [original work](https://github.com/3dmind/jest-sonar-reporter).
 
 ## Requirements
 
