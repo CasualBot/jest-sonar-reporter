@@ -16,6 +16,8 @@ A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. B
 - `reportTestSuiteErrors`, `noStackTrace` and `uniqueOutputName: true` (as a boolean) now work.
 - `disabled` tests are reported as skipped instead of passed.
 - Durations are always whole, non-negative milliseconds.
+- With `reportTestSuiteErrors`, a failure after the tests ran (such as a throwing `afterAll`) is reported.
+- As a `testResultsProcessor`, `<rootDir>` now means the current directory instead of a folder literally named `<rootDir>`.
 - No runtime dependencies (`xml` and `mkdirp` are gone).
 - Linting moved from ESLint to type-aware oxlint.
 
