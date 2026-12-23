@@ -11,7 +11,8 @@ const projects = [];
 
 /** Writes `files` into a new temporary directory and returns it. */
 function createProject(files) {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sonar-it-')));
+  // `native` expands Windows short names (RUNNER~1), which would otherwise not match the paths Jest reports.
+  const directory = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'sonar-it-')));
   projects.push(directory);
   for (const [name, content] of Object.entries(files)) {
     const file = path.join(directory, name);
@@ -45,7 +46,7 @@ function decode(value) {
 /** Parses the XML subset the report uses and throws on anything that is not well formed. */
 function parseXml(xml) {
   assert.doesNotMatch(xml, /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u, 'character XML 1.0 forbids');
-  const token = /<\/([A-Za-z]+)>|<([A-Za-z]+)((?: [a-z]+="[^"<]*")*)(\/?)>|([^<]+)/y;
+  const token = /<\/([A-Za-z]+)\s*>|<([A-Za-z]+)((?: [a-z]+="[^"<]*")*)(\/?)>|([^<]+)/y;
   const root = { children: [], text: '' };
   const stack = [root];
   while (token.lastIndex < xml.length) {
