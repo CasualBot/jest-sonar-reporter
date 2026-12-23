@@ -1,5 +1,8 @@
 # Jest Sonar Reporter
 
+> [!IMPORTANT]
+> 2.x is no longer in active development and only receives critical security fixes. New work happens in 3.x, on the [`main` branch](https://github.com/CasualBot/jest-sonar-reporter/tree/main), which needs Node 26 or later and Jest 30.
+
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jest-sonar-reporter&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jest-sonar-reporter)
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=jest-sonar-reporter&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=jest-sonar-reporter)
 
