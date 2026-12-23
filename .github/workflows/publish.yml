@@ -54,6 +54,9 @@ jobs:
       - name: Bump version
         run: 'npm version ${{ inputs.bump }} -m "chore: release v%s"'
 
+      - name: Refuse a version outside the 3.x line
+        run: node -e "const { version } = require('./package.json'); if (!version.startsWith('3.')) throw new Error('main releases 3.x only, not ' + version)"
+
       - name: Publish to npm
         run: npm publish ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
