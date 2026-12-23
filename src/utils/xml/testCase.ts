@@ -11,7 +11,7 @@ export const testCase = (testResult: any): any => {
   }
 
   if (testResult.status === 'failed') {
-    failures = testResult.failureMessages.map(failure)
+    failures = failure(testResult.failureMessages.join('\n\n'))
     return {testCase: [aTestCase].concat(failures)}
   } else if (testResult.status === 'pending' || testResult.status === 'skipped' || testResult.status === 'todo') {
     return {

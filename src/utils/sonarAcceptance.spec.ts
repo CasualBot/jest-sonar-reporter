@@ -43,3 +43,15 @@ describe('relativePaths', () => {
     expect(report(files, { relativePaths })).toContain('path="test/Foo.js"');
   });
 });
+
+describe('a test with several errors', () => {
+  test('writes the single failure SonarQube allows, holding every message', () => {
+    const actual = report([{
+      testFilePath: 'test/Foo.js',
+      testResults: [{ fullName: 'fails twice', status: 'failed', failureMessages: ['Error: first\n  at a', 'Error: second\n  at b'] }],
+    }]);
+
+    expect(actual.match(/<failure /g)).toHaveLength(1);
+    expect(actual).toContain('<failure message="Error: first"><![CDATA[Error: first\n  at a\n\nError: second\n  at b]]></failure>');
+  });
+});
