@@ -1,7 +1,7 @@
 import xml from 'xml';
 import buildXmlReport from './buildXmlReport';
 
-const report = (testResults: any[], options: any = {}) => xml(buildXmlReport({ testResults }, options));
+const report = (testResults: object[], options: Record<string, unknown> = {}) => xml(buildXmlReport({ testResults }, options));
 
 const broken = { testFilePath: 'test/Broken.js', testResults: [], failureMessage: 'SyntaxError: nope\n  at x', testExecError: {} };
 

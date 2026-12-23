@@ -2,10 +2,19 @@ import { testCase } from './testCase';
 import { suiteError } from './suiteError';
 import { xmlText } from './xmlText';
 import * as path from 'path';
+import type { XmlObject } from 'xml';
 
-const isSwitchedOn = (value: unknown): boolean => Boolean(value) && String(value).toLowerCase() !== 'false';
+type Switch = boolean | string | undefined;
 
-export default (testResult: any, relativePaths: unknown = false, projectRoot: string | null = null, reportTestSuiteErrors: unknown = false): any  => {
+interface SuiteResult {
+    testFilePath: string;
+    testResults: unknown[];
+    failureMessage?: string;
+}
+
+const isSwitchedOn = (value: Switch): boolean => Boolean(value) && String(value).toLowerCase() !== 'false';
+
+export default function file(testResult: SuiteResult, relativePaths: Switch = false, projectRoot: string | null = null, reportTestSuiteErrors: Switch = false): XmlObject {
     const relativeRoot = projectRoot == null ? process.cwd() : path.resolve(projectRoot);
     const filePath = xmlText(isSwitchedOn(relativePaths) ? path.relative(relativeRoot, testResult.testFilePath) : testResult.testFilePath);
 
