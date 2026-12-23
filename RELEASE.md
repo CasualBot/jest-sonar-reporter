@@ -67,12 +67,24 @@ A published version number can never be used again, so fix forward. These comman
 
 Unpublishing is limited by npm's [unpublish policy](https://docs.npmjs.com/policies/unpublish/) and should be a last resort, for example for a leaked secret. Revoke the secret first.
 
-**Published but not pushed:** if the npm publish worked and the last step failed, the branch is missing the release, and may have moved on since. Tag the commit the workflow run shows, not the tip of the branch:
+**Published but not pushed:** if the npm publish worked and the last step failed, the branch is missing the release, and may have moved on since. The push can also send the tag but not the branch, so check for the tag first:
+
+```bash
+git ls-remote --tags origin v<version>
+```
+
+If it prints nothing, tag the commit the workflow run shows, not the tip of the branch, and push the tag:
 
 ```bash
 git checkout <commit the run used>
 npm version <version> -m "chore: release v%s"
 git push origin v<version>
+```
+
+Then, whether or not the tag was already there, merge it into the branch:
+
+```bash
+git fetch origin --tags
 git checkout <branch> && git pull
 git merge v<version> && git push
 ```
