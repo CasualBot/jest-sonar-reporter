@@ -10,7 +10,6 @@ on:
         options:
           - patch
           - minor
-          - major
       dry_run:
         description: Dry run (skips npm publish and git push)
         required: false
@@ -53,6 +52,9 @@ jobs:
 
       - name: Bump version
         run: 'npm version ${{ inputs.bump }} -m "chore: release v%s"'
+
+      - name: Refuse a version outside the 2.x line
+        run: node -e "const { version } = require('./package.json'); if (!version.startsWith('2.')) throw new Error('2.x releases 2.x only, not ' + version)"
 
       - name: Build
         run: npm run build
