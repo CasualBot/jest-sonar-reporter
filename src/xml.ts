@@ -15,7 +15,7 @@ const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;
 const clean = (value: string) => stripVTControlCharacters(value).replace(INVALID_XML_CHARS, '');
 
 const escapeWith = (value: string, pattern: RegExp) =>
-  clean(value).replace(pattern, (char) => ENTITIES[char] ?? `&#${char.charCodeAt(0)};`);
+  clean(value).replace(pattern, (char) => ENTITIES[char] ?? `&#${char.codePointAt(0)};`);
 
 // A parser normalizes raw whitespace in attributes (and raw CR anywhere), so those are encoded.
 const escapeAttribute = (value: string) => escapeWith(value, /[&<>"\t\n\r]/g);

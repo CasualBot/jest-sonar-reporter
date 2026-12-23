@@ -3,14 +3,14 @@ export interface AssertionResult {
   title: string;
   fullName: string;
   status: string;
-  duration?: number | null | undefined;
+  duration?: number | null;
   failureMessages: string[];
 }
 
 export interface TestResult {
   testFilePath: string;
   testResults: AssertionResult[];
-  failureMessage?: string | null | undefined;
+  failureMessage?: string | null;
   testExecError?: unknown;
 }
 

@@ -20,7 +20,7 @@ describe('toXml', () => {
   });
 
   it('drops colour codes and characters XML 1.0 forbids', () => {
-    assert.equal(toXml(testCase('\u001b[31mred\u001b[39m\u0000\u0008\uFFFE\uD800 ok 🎉')), 
+    assert.equal(toXml(testCase(`\u001b[31mred\u001b[39m\u0000\u0008\uFFFE${String.fromCharCode(0xd800)} ok 🎉`)), 
       '<testCase name="red ok 🎉"/>');
   });
 });
