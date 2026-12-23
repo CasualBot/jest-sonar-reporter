@@ -22,14 +22,15 @@
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && npm run build && node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
-    "test:coverage": "npm run typecheck && npm run build && node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --coverage",
+    "test": "npm run typecheck && npm run build && npm run jest --",
+    "test:coverage": "npm test -- --coverage",
     "prepack": "npm run build",
     "lint": "eslint .",
-    "test:integration": "npm run build && node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js integration",
-    "sonar:fixture": "npm run build && node integration/server/fixture.ts",
-    "sonar:token": "node integration/server/api.ts token",
-    "sonar:verify": "node integration/server/api.ts verify"
+    "test:integration": "npm run build && npm run jest -- integration",
+    "sonar:fixture": "npm run build && node integration/sonarqube-server.ts fixture",
+    "sonar:token": "node integration/sonarqube-server.ts token",
+    "sonar:verify": "node integration/sonarqube-server.ts verify",
+    "jest": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js"
   },
   "repository": {
     "type": "git",

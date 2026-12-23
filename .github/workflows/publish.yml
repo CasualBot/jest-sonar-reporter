@@ -54,9 +54,6 @@ jobs:
       - name: Bump version
         run: 'npm version ${{ inputs.bump }} -m "chore: release v%s"'
 
-      - name: Build
-        run: npm run build
-
       - name: Publish to npm
         run: npm publish ${{ inputs.dry_run && '--dry-run' || '' }}
         env:

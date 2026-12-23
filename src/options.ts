@@ -46,8 +46,7 @@ function envOptions(): ReporterOptions {
 function nearestPackageJsonOptions(): ReporterOptions {
   try {
     const file = findPackageJSON('./', pathToFileURL(`${process.cwd()}${path.sep}`));
-    const foundAPackageJsonRatherThanADirectory = file?.endsWith('package.json');
-    if (!file || !foundAPackageJsonRatherThanADirectory) {
+    if (!file?.endsWith('package.json')) {
       return {};
     }
     const manifest = JSON.parse(readFileSync(file, 'utf8')) as { [PACKAGE_KEY]?: ReporterOptions } | null;

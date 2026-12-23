@@ -14,7 +14,7 @@ npm run test:coverage
 
 Two TypeScript versions are installed on purpose: TypeScript 7 (`tsc`) type checks and builds, and TypeScript 6 is installed as `typescript` for typescript-eslint, which does not support 7 yet.
 
-`npm run test:coverage` runs every test in Jest and reports the run through the built reporter. `npm run test:integration` runs only `integration/`, which packs the package and installs it into temporary projects. Both commands above must pass; CI runs them on every pull request, the integration tests on Windows too. CI also starts a throwaway SonarQube Community Build server, scans a small fixture with the reporter's XML and checks the imported test counts (`integration/server/`). Coverage is held at 100% for statements, lines, branches and functions.
+`npm run test:coverage` runs every test in Jest and reports the run through the built reporter. `npm run test:integration` runs only `integration/`, which packs the package and installs it into temporary projects. Both commands above must pass; CI runs them on every pull request, the integration tests on Windows too. CI also starts a throwaway SonarQube Community Build server, scans a small fixture with the reporter's XML and checks the imported test counts (`integration/sonarqube-server.ts`). Coverage is held at 100% for statements, lines, branches and functions.
 
 ## Changes
 
