@@ -129,7 +129,7 @@ Set options on the reporter entry, under a `@casualbot/jest-sonar-reporter` key 
 3. Delete options that 3.0 removed: `suiteName`, `suiteNameTemplate`, `classNameTemplate`, `titleTemplate`, `ancestorSeparator`, `addFileAttribute`, `includeConsoleOutput`, `includeShortConsoleOutput`, `usePathForSuiteName`, `testSuitePropertiesFile`, `formatForSonar56`, and their environment variables. Apart from `formatForSonar56`, none of them changed the report.
 4. If you set a boolean to some other non-empty string to turn it on, use `true`.
 5. `uniqueOutputName: true` written as a boolean did nothing in 2.x and now gives each run a new file name. Remove it, or set `outputFile`, if `sonar.testExecutionReportPaths` expects a fixed name.
-6. `reportTestSuiteErrors` and `noStackTrace` did nothing in 2.x. If you already set them, they now take effect.
+6. `noStackTrace` did nothing in 2.x, and neither did `reportTestSuiteErrors` up to 2.7.1. If you already set them, they now take effect.
 7. Otherwise your `reporters` entry, output file name and `sonar.testExecutionReportPaths` stay the same.
 
 The [changelog](CHANGELOG.md) lists every change.

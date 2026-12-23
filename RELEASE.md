@@ -11,7 +11,7 @@ For maintainers and agents. 2.x and 3.x are released independently, each from it
 | npm dist-tag | `latest` | `latest-2` |
 | Git tags | `v3.*` | `v2.*` |
 | Node used by the workflow | 26 | 24 |
-| Install | `npm install @casualbot/jest-sonar-reporter` | `npm install @casualbot/jest-sonar-reporter@latest-2` |
+| Install | `npm install @casualbot/jest-sonar-reporter` | `npm install @casualbot/jest-sonar-reporter@^2` |
 
 The workflow stops before publishing if the new version is outside the branch's line, so a 2.x release cannot take `latest` and the git tags cannot collide. Before releasing, check that `publish.yml` on that branch has the "Refuse a version outside" step.
 

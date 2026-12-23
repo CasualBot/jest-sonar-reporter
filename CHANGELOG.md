@@ -7,7 +7,7 @@ A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. B
 - The package is now an ES module. `require()` still returns the reporter.
 - Removed `formatForSonar56` (`JEST_SONAR_56_FORMAT`): the `<unitTest>` root is deprecated by SonarQube.
 - Removed options that 2.x accepted but never applied to the report: `suiteName`, `suiteNameTemplate`, `classNameTemplate`, `titleTemplate`, `ancestorSeparator`, `addFileAttribute`, `includeConsoleOutput`, `includeShortConsoleOutput`, `usePathForSuiteName`, `testSuitePropertiesFile` and their environment variables.
-- A boolean option is on only for `true` or `"true"`. In 2.x, `relativePaths` and `formatForSonar56` were on for any non-empty string, including `"false"`.
+- A boolean option is on only for `true` or `"true"`. In 2.x, `formatForSonar56` (and `relativePaths` up to 2.7.1) was on for any non-empty string, including `"false"`.
 - A failed test now has one `<failure>` element holding every message. SonarQube reads only the first.
 - Importing deep paths such as `lib/src/...` is no longer possible.
 
