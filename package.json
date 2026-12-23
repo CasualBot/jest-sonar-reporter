@@ -24,7 +24,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "npm run typecheck && npm run build && node --test \"src/**/*.spec.ts\"",
     "test:coverage": "npm run typecheck && npm run build && node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.spec.ts\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"src/**/*.spec.ts\"",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "lint": "oxlint"
   },
   "repository": {
     "type": "git",
@@ -58,6 +59,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "jest": "^30.5.2",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "typescript": "^7.1.2"
   }
 }

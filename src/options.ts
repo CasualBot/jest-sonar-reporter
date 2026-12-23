@@ -47,7 +47,7 @@ function packageOptions(directory: string): ReporterOptions {
     try {
       return JSON.parse(readFileSync(file, 'utf8'))?.[PACKAGE_KEY] ?? {};
     } catch (error) {
-      console.warn(`Unable to read reporter options from ${file}: ${error}`);
+      console.warn(`Unable to read reporter options from ${file}: ${String(error)}`);
       return {};
     }
   }
