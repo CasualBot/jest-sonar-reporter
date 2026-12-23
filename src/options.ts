@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { findPackageJSON } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export interface Options {
   outputDirectory: string;
@@ -40,19 +42,16 @@ function envOptions(): ReporterOptions {
   );
 }
 
-/** Options under the package key of the nearest package.json at or above `directory`. */
-function packageOptions(directory: string): ReporterOptions {
-  const file = path.join(directory, 'package.json');
-  if (existsSync(file)) {
-    try {
-      return JSON.parse(readFileSync(file, 'utf8'))?.[PACKAGE_KEY] ?? {};
-    } catch (error) {
-      console.warn(`Unable to read reporter options from ${file}: ${String(error)}`);
-      return {};
-    }
+/** Options under the package key of the nearest package.json at or above the working directory. */
+function packageOptions(): ReporterOptions {
+  try {
+    const file = findPackageJSON('./', pathToFileURL(`${process.cwd()}${path.sep}`));
+    // With no package.json anywhere above, Node hands back the directory itself.
+    return file?.endsWith('package.json') ? (JSON.parse(readFileSync(file, 'utf8'))?.[PACKAGE_KEY] ?? {}) : {};
+  } catch (error) {
+    console.warn(`Unable to read reporter options from package.json: ${String(error)}`);
+    return {};
   }
-  const parent = path.dirname(directory);
-  return parent === directory ? {} : packageOptions(parent);
 }
 
 const isTrue = (value: unknown): boolean => String(value).toLowerCase() === 'true';
@@ -63,7 +62,7 @@ export function resolveOptions(reporterOptions: ReporterOptions = {}): Options {
     outputDirectory: process.cwd(),
     outputName: 'jest-sonar.xml',
     ...reporterOptions,
-    ...packageOptions(process.cwd()),
+    ...packageOptions(),
     ...envOptions(),
   };
   return {

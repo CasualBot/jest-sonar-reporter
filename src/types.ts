@@ -11,6 +11,7 @@ export interface TestResult {
   testFilePath: string;
   testResults: AssertionResult[];
   failureMessage?: string | null | undefined;
+  testExecError?: unknown;
 }
 
 export interface AggregatedResult {

@@ -6,7 +6,8 @@ import { toXml, type XmlElement } from './xml.ts';
 
 const SKIPPED = new Set<string>(['pending', 'skipped', 'todo', 'disabled']);
 
-const STACK_FRAME = /^\s+at /;
+// A frame ends in a position or a placeholder, unlike a message line that happens to start with "at".
+const STACK_FRAME = /^\s+at .*(?::\d+:\d+\)?|<anonymous>\)?|native\)?)$/;
 
 /** A `failure` or `error` child: the first line as the summary, everything as the body. */
 function problem(name: 'failure' | 'error', messages: string[], options: Options): XmlElement {
@@ -24,7 +25,7 @@ function testCase(result: AssertionResult, options: Options): XmlElement {
     attributes: {
       name: result.fullName || result.title,
       // SonarQube requires a whole number of milliseconds.
-      duration: Math.max(0, Math.round(result.duration ?? 0)),
+      duration: Math.max(0, Math.round(result.duration || 0)),
     },
   };
   // SonarQube reads only the first child, so a test gets at most one.
@@ -36,7 +37,7 @@ function testCase(result: AssertionResult, options: Options): XmlElement {
   return element;
 }
 
-/** A suite that never ran (syntax error, bad import) has no tests of its own to report. */
+/** A failure that belongs to the file rather than to one of its tests. */
 function suiteError(suite: TestResult, filePath: string, options: Options): XmlElement[] {
   if (!options.reportTestSuiteErrors || !suite.failureMessage) {
     return [];
@@ -58,9 +59,11 @@ export function buildReport(results: AggregatedResult, options: Options): string
     return {
       name: 'file',
       attributes: { path: filePath },
-      children: suite.testResults.length
-        ? suite.testResults.map((result) => testCase(result, options))
-        : suiteError(suite, filePath, options),
+      children: [
+        ...suite.testResults.map((result) => testCase(result, options)),
+        // `testExecError` with results means something such as an `afterAll` hook threw.
+        ...(suite.testResults.length === 0 || suite.testExecError ? suiteError(suite, filePath, options) : []),
+      ],
     };
   });
   return `${toXml({ name: 'testExecutions', attributes: { version: 1 }, children: files })}\n`;

@@ -54,7 +54,7 @@ describe('buildReport', () => {
     });
   }
 
-  for (const [duration, expected] of [[1.6, 2], [-1, 0], [null, 0], [undefined, 0]] as const) {
+  for (const [duration, expected] of [[1.6, 2], [-1, 0], [Number.NaN, 0], [null, 0], [undefined, 0]] as const) {
     it(`writes duration ${duration} as ${expected}`, () => {
       assert.ok(buildReport(results([assertion({ duration })]), options()).includes(`duration="${expected}"`));
     });
@@ -95,5 +95,22 @@ describe('buildReport', () => {
 
   it('leaves a suite that failed to run empty by default', () => {
     assert.ok(!buildReport(results([], broken), options()).includes('<testCase'));
+  });
+
+  it('keeps message lines that merely start with "at" when leaving out stack frames', () => {
+    const message = 'Error: bad schedule:\n  at noon: expected open\n    at run (a.ts:1:1)\n    at new Promise (<anonymous>)\n    at a.ts:2:2\n    at Array.map (native)';
+
+    const xml = buildReport(results([assertion({ status: 'failed', failureMessages: [message] })]), options({ noStackTrace: true }));
+
+    assert.ok(xml.includes('>Error: bad schedule:\n  at noon: expected open</failure>'), xml);
+  });
+
+  it('reports a suite error that happened after its tests ran', () => {
+    const suite = { testExecError: new Error('teardown'), failureMessage: 'teardown failed' };
+
+    const xml = buildReport(results([assertion()], suite), options({ reportTestSuiteErrors: true }));
+
+    assert.ok(xml.includes('<testCase name="sum adds" duration="5"/>'), xml);
+    assert.ok(xml.includes('<error message="teardown failed">'), xml);
   });
 });
