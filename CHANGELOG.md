@@ -17,6 +17,7 @@ A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. B
 - `disabled` tests are reported as skipped instead of passed.
 - Durations are always whole, non-negative milliseconds.
 - No runtime dependencies (`xml` and `mkdirp` are gone).
+- Linting moved from ESLint to type-aware oxlint.
 
 # 2.4.0 
 - Fix package name in README (scanner -> reporter) #23

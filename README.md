@@ -75,4 +75,11 @@ See the [changelog](CHANGELOG.md).
 npm ci
 npm test                # type check, build, unit and end-to-end tests
 npm run test:coverage   # the same, with a 100% coverage gate
+npm run lint            # oxlint, type-aware
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## AI disclosure
+
+Version 3.0.0 was rewritten with an AI coding assistant, including its code, tests and documentation. Its behaviour is checked by the automated tests, and the maintainer decides what is merged and released. Contributions made with AI help are welcome on the same terms as any other: see [CONTRIBUTING.md](CONTRIBUTING.md).

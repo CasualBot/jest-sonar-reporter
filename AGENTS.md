@@ -1,0 +1,25 @@
+# Agent notes
+
+A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRIBUTING.md` first; its rules apply to agents too.
+
+## Commands
+
+- `npm run lint`: oxlint, type-aware
+- `npm test`: type check, build, tests
+- `npm run test:coverage`: the same, with the 100% gate
+
+## Layout
+
+- `src/index.ts`: entry, used both as a reporter and as a `testResultsProcessor`
+- `src/options.ts`: options, environment variables, output path
+- `src/report.ts`: Jest results to the SonarQube report
+- `src/xml.ts`: XML writer and escaping
+- `src/types.ts`: the parts of Jest's types that are read
+- `lib/`: build output, not committed
+
+## Rules
+
+- No runtime dependencies.
+- Source runs directly under Node's type stripping: import with `.ts` extensions and use only erasable TypeScript syntax.
+- SonarQube reads one status child per `testCase` and needs whole-millisecond durations.
+- Ask before pushing, publishing or releasing.
