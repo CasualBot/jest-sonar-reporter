@@ -1,0 +1,67 @@
+import path from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
+import type { Options } from './options.ts';
+import type { AggregatedResult, AssertionResult, TestResult } from './types.ts';
+import { toXml, type XmlElement } from './xml.ts';
+
+const SKIPPED = new Set<string>(['pending', 'skipped', 'todo', 'disabled']);
+
+const STACK_FRAME = /^\s+at /;
+
+/** A `failure` or `error` child: the first line as the summary, everything as the body. */
+function problem(name: 'failure' | 'error', messages: string[], options: Options): XmlElement {
+  let text = stripVTControlCharacters(messages.join('\n\n'));
+  if (options.noStackTrace) {
+    text = text.split('\n').filter((line) => !STACK_FRAME.test(line)).join('\n').trimEnd();
+  }
+  const summary = text.trim().split('\n', 1)[0]!.trim();
+  return { name, attributes: { message: summary }, text };
+}
+
+function testCase(result: AssertionResult, options: Options): XmlElement {
+  const element: XmlElement = {
+    name: 'testCase',
+    attributes: {
+      name: result.fullName || result.title,
+      // SonarQube requires a whole number of milliseconds.
+      duration: Math.max(0, Math.round(result.duration ?? 0)),
+    },
+  };
+  // SonarQube reads only the first child, so a test gets at most one.
+  if (result.status === 'failed') {
+    element.children = [problem('failure', result.failureMessages, options)];
+  } else if (SKIPPED.has(result.status)) {
+    element.children = [{ name: 'skipped', attributes: { message: 'Test skipped' } }];
+  }
+  return element;
+}
+
+/** A suite that never ran (syntax error, bad import) has no tests of its own to report. */
+function suiteError(suite: TestResult, filePath: string, options: Options): XmlElement[] {
+  if (!options.reportTestSuiteErrors || !suite.failureMessage) {
+    return [];
+  }
+  return [
+    {
+      name: 'testCase',
+      attributes: { name: filePath, duration: 0 },
+      children: [problem('error', [suite.failureMessage], options)],
+    },
+  ];
+}
+
+/** Builds a SonarQube generic test execution report. */
+export function buildReport(results: AggregatedResult, options: Options): string {
+  const root = path.resolve(options.projectRoot ?? '.');
+  const files = results.testResults.map((suite): XmlElement => {
+    const filePath = options.relativePaths ? path.relative(root, suite.testFilePath) : suite.testFilePath;
+    return {
+      name: 'file',
+      attributes: { path: filePath },
+      children: suite.testResults.length
+        ? suite.testResults.map((result) => testCase(result, options))
+        : suiteError(suite, filePath, options),
+    };
+  });
+  return `${toXml({ name: 'testExecutions', attributes: { version: 1 }, children: files })}\n`;
+}

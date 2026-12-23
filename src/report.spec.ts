@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import type { Options } from './options.ts';
+import { buildReport } from './report.ts';
+import type { AggregatedResult, AssertionResult, TestResult } from './types.ts';
+
+const testFilePath = path.resolve('src/sum.spec.ts');
+
+const options = (overrides: Partial<Options> = {}): Options => ({
+  outputDirectory: '.',
+  outputName: 'r.xml',
+  uniqueOutputName: false,
+  relativePaths: true,
+  reportTestSuiteErrors: false,
+  noStackTrace: false,
+  ...overrides,
+});
+
+const assertion = (overrides: Partial<AssertionResult> = {}): AssertionResult =>
+  ({ title: 'adds', fullName: 'sum adds', status: 'passed', duration: 5, failureMessages: [], ...overrides });
+
+const results = (assertions: AssertionResult[], suite: Partial<TestResult> = {}): AggregatedResult =>
+  ({ testResults: [{ testFilePath, testResults: assertions, ...suite }] });
+
+const caseLines = (xml: string) => xml.split('\n').slice(2, -3).join('\n').trim();
+
+const error = 'Error: boom\n    at Object.<anonymous> (sum.spec.ts:1:1)';
+
+describe('buildReport', () => {
+  it('writes a version 1 testExecutions document', () => {
+    assert.equal(buildReport(results([assertion()]), options()), 
+      [
+        '<testExecutions version="1">',
+        `  <file path="${path.join('src', 'sum.spec.ts')}">`,
+        '    <testCase name="sum adds" duration="5"/>',
+        '  </file>',
+        '</testExecutions>',
+        '',
+      ].join('\n'));
+  });
+
+  it('keeps absolute paths unless asked for relative ones', () => {
+    assert.ok(buildReport(results([]), options({ relativePaths: false })).includes(`<file path="${testFilePath}"/>`));
+  });
+
+  it('resolves relative paths against projectRoot', () => {
+    assert.ok(buildReport(results([]), options({ projectRoot: 'src' })).includes('<file path="sum.spec.ts"/>'));
+  });
+
+  for (const status of ['pending', 'skipped', 'todo', 'disabled']) {
+    it(`marks a ${status} test skipped`, () => {
+      assert.ok(buildReport(results([assertion({ status })]), options()).includes('<skipped message="Test skipped"/>'));
+    });
+  }
+
+  for (const [duration, expected] of [[1.6, 2], [-1, 0], [null, 0], [undefined, 0]] as const) {
+    it(`writes duration ${duration} as ${expected}`, () => {
+      assert.ok(buildReport(results([assertion({ duration })]), options()).includes(`duration="${expected}"`));
+    });
+  }
+
+  it('falls back to the title when there is no full name', () => {
+    assert.ok(buildReport(results([assertion({ fullName: '' })]), options()).includes('name="adds"'));
+  });
+
+  it('puts every failure message in one failure element', () => {
+    const xml = buildReport(results([assertion({ status: 'failed', failureMessages: [error, 'Error: two'] })]), options());
+
+    assert.equal(caseLines(xml), 
+      [
+        '<testCase name="sum adds" duration="5">',
+        '      <failure message="Error: boom">Error: boom',
+        '    at Object.&lt;anonymous&gt; (sum.spec.ts:1:1)',
+        '',
+        'Error: two</failure>',
+        '    </testCase>',
+      ].join('\n'));
+  });
+
+  it('leaves out stack frames on request', () => {
+    const xml = buildReport(results([assertion({ status: 'failed', failureMessages: [error] })]), options({ noStackTrace: true }));
+
+    assert.ok(xml.includes('<failure message="Error: boom">Error: boom</failure>'));
+  });
+
+  const broken = { failureMessage: '  ● Test suite failed to run\n\n    SyntaxError' };
+
+  it('reports a suite that failed to run as an error on request', () => {
+    const xml = buildReport(results([], broken), options({ reportTestSuiteErrors: true }));
+
+    assert.ok(xml.includes(`<testCase name="${path.join('src', 'sum.spec.ts')}" duration="0">`));
+    assert.ok(xml.includes('<error message="● Test suite failed to run">'));
+  });
+
+  it('leaves a suite that failed to run empty by default', () => {
+    assert.ok(!buildReport(results([], broken), options()).includes('<testCase'));
+  });
+});
