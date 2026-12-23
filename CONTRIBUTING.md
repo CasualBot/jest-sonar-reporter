@@ -12,6 +12,8 @@ npm run lint
 npm run test:coverage
 ```
 
+Two TypeScript versions are installed on purpose: TypeScript 7 (`tsc`) type checks and builds, and TypeScript 6 is installed as `typescript` for typescript-eslint, which does not support 7 yet.
+
 Both commands must pass; CI runs them on every pull request. Coverage is held at 100% for lines, branches and functions.
 
 ## Changes

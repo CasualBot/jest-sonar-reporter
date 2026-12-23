@@ -40,7 +40,6 @@ function reporter(
 }
 
 // TypeScript cannot express one function that is both constructible and callable.
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 const JestSonarReporter = reporter as unknown as JestSonarReporterConstructor;
 
 export default JestSonarReporter;

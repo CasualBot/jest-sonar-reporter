@@ -138,7 +138,7 @@ The [changelog](CHANGELOG.md) lists every change.
 npm ci
 npm test                # type check, build, unit and end-to-end tests
 npm run test:coverage   # the same, with a 100% coverage gate
-npm run lint            # oxlint, type-aware
+npm run lint            # ESLint, type-aware
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

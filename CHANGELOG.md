@@ -19,7 +19,7 @@ A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. B
 - With `reportTestSuiteErrors`, a failure after the tests ran (such as a throwing `afterAll`) is reported.
 - As a `testResultsProcessor`, `<rootDir>` now means the current directory instead of a folder literally named `<rootDir>`.
 - No runtime dependencies (`xml` and `mkdirp` are gone).
-- Linting moved from ESLint to type-aware oxlint.
+- Linting uses ESLint 10 with type-aware typescript-eslint, which runs on TypeScript 6 installed beside TypeScript 7.
 
 # 2.4.0 
 - Fix package name in README (scanner -> reporter) #23

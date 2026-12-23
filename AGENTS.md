@@ -4,7 +4,7 @@ A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRI
 
 ## Commands
 
-- `npm run lint`: oxlint, type-aware
+- `npm run lint`: ESLint with type-aware typescript-eslint
 - `npm test`: type check, build, tests
 - `npm run test:coverage`: the same, with the 100% gate
 
@@ -16,6 +16,10 @@ A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRI
 - `src/xml.ts`: XML writer and escaping
 - `src/types.ts`: the parts of Jest's types that are read
 - `lib/`: build output, not committed
+
+## Two TypeScripts
+
+`tsc` is TypeScript 7 (`@typescript/native`) and does the type check and build. The `typescript` package is aliased to TypeScript 6 because typescript-eslint cannot use 7 yet. Do not collapse the two until typescript-eslint supports TypeScript 7.
 
 ## Rules
 

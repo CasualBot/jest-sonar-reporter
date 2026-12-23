@@ -47,7 +47,11 @@ function packageOptions(): ReporterOptions {
   try {
     const file = findPackageJSON('./', pathToFileURL(`${process.cwd()}${path.sep}`));
     // With no package.json anywhere above, Node hands back the directory itself.
-    return file?.endsWith('package.json') ? (JSON.parse(readFileSync(file, 'utf8'))?.[PACKAGE_KEY] ?? {}) : {};
+    if (!file?.endsWith('package.json')) {
+      return {};
+    }
+    const manifest = JSON.parse(readFileSync(file, 'utf8')) as { [PACKAGE_KEY]?: ReporterOptions } | null;
+    return manifest?.[PACKAGE_KEY] ?? {};
   } catch (error) {
     console.warn(`Unable to read reporter options from package.json: ${String(error)}`);
     return {};
