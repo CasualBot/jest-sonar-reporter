@@ -58,6 +58,47 @@ jobs:
       - name: Run integration tests
         run: npm run test:integration
 
+  sonarqube-server:
+    runs-on: ubuntu-latest
+    name: SonarQube Server import
+    services:
+      sonarqube:
+        image: sonarqube:community
+        env:
+          SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: 'true'
+        ports:
+          - 9000:9000
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create a fixture report with the reporter
+        run: npm run sonar:fixture
+
+      - name: Create a token on the disposable server
+        id: server
+        run: npm run sonar:token
+
+      - name: Scan the fixture
+        uses: SonarSource/sonarqube-scan-action@v9
+        with:
+          projectBaseDir: sonar-fixture
+        env:
+          SONAR_HOST_URL: http://localhost:9000
+          SONAR_TOKEN: ${{ steps.server.outputs.token }}
+
+      - name: Check what the server imported
+        run: npm run sonar:verify
+
   sonarqube-scan:
     runs-on: ubuntu-latest
     name: SonarQube Cloud Analysis

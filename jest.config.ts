@@ -9,8 +9,6 @@ const config: Config = {
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.spec.ts', '!src/types.ts'],
   coverageReporters: ['text', 'lcov'],
   coverageThreshold: { global: { branches: 100, functions: 100, lines: 100, statements: 100 } },
-  // Every test in this repository is reported by the built package, configured as a user would, and SonarCloud
-  // imports the result.
   reporters: ['default', ['@casualbot/jest-sonar-reporter', { outputDirectory: 'coverage', relativePaths: true, reportTestSuiteErrors: true }]],
 };
 

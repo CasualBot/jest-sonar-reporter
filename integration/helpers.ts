@@ -1,5 +1,3 @@
-// Shared by the integration tests: throwaway projects that consume the packed package the way a user's
-// project does, real Jest runs and a strict report reader.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -31,15 +29,15 @@ export interface ReportFile {
   cases: Case[];
 }
 
+const expandWindowsShortNames = (directory: string): string => fs.realpathSync.native(directory);
+
 const temporaryDirectory = (): string => {
-  // `native` expands Windows short names (RUNNER~1), which would otherwise not match the paths Jest reports.
-  const directory = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'sonar-it-')));
+  const directory = expandWindowsShortNames(fs.mkdtempSync(path.join(os.tmpdir(), 'sonar-it-')));
   projects.push(directory);
   return directory;
 };
 
-/** npm sets `npm_execpath` for its scripts; running it through Node also works on Windows. */
-function npm(args: string[], cwd: string): string {
+function runNpmThroughNodeSoWindowsWorks(args: string[], cwd: string): string {
   const run = spawnSync(process.execPath, [process.env['npm_execpath']!, ...args], { cwd, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   return run.stdout;
@@ -47,28 +45,25 @@ function npm(args: string[], cwd: string): string {
 
 let installed: { directory: string; files: string[] } | undefined;
 
-/** Packs this repository and installs the tarball, once per test file. */
-export function installPackage(): { directory: string; files: string[] } {
+export function packAndInstallOnce(): { directory: string; files: string[] } {
   if (!installed) {
     const consumer = temporaryDirectory();
     fs.writeFileSync(path.join(consumer, 'package.json'), '{}');
-    const [packed] = JSON.parse(npm(['pack', '--json', '--ignore-scripts', `--pack-destination=${consumer}`], root)) as [
+    const [packed] = JSON.parse(runNpmThroughNodeSoWindowsWorks(['pack', '--json', '--ignore-scripts', `--pack-destination=${consumer}`], root)) as [
       { filename: string; files: { path: string }[] },
     ];
-    // The package has no dependencies, so this needs no network. Jest comes from this repository.
-    npm(['install', '--offline', '--legacy-peer-deps', '--no-audit', '--no-fund', path.join(consumer, packed.filename)], consumer);
+    runNpmThroughNodeSoWindowsWorks(['install', '--offline', '--legacy-peer-deps', '--no-audit', '--no-fund', path.join(consumer, packed.filename)], consumer);
     installed = { directory: path.join(consumer, 'node_modules', PACKAGE), files: packed.files.map((file) => file.path) };
   }
   return installed;
 }
 
-/** Writes `files` into a new project that has the package installed, and returns its directory. */
-export function createProject(files: Record<string, string | object>): string {
-  const directory = temporaryDirectory();
+const LINK_TYPE_NEEDING_NO_WINDOWS_ELEVATION = 'junction';
+
+export function createProject(files: Record<string, string | object>, directory = temporaryDirectory()): string {
   const link = path.join(directory, 'node_modules', PACKAGE);
   fs.mkdirSync(path.dirname(link), { recursive: true });
-  // A junction needs no elevated rights on Windows; the type is ignored elsewhere.
-  fs.symlinkSync(installPackage().directory, link, 'junction');
+  fs.symlinkSync(packAndInstallOnce().directory, link, LINK_TYPE_NEEDING_NO_WINDOWS_ELEVATION);
   for (const [name, content] of Object.entries(files)) {
     const file = path.join(directory, name);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -80,13 +75,13 @@ export function createProject(files: Record<string, string | object>): string {
 export const removeProjects = (): void =>
   projects.splice(0).forEach((directory) => fs.rmSync(directory, { recursive: true, force: true }));
 
+const environmentWithoutOuterJestSettings = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^JEST_/.test(key)));
+
 export function runJest(directory: string, args: string[] = [], env: Record<string, string> = {}) {
-  // The outer run's own settings must not leak into the project under test.
-  const inherited = Object.entries(process.env).filter(([key]) => !/^JEST_/.test(key));
   const run = spawnSync(process.execPath, [jestBin, '--ci', ...args], {
     cwd: directory,
     encoding: 'utf8',
-    env: { ...Object.fromEntries(inherited), ...env },
+    env: { ...environmentWithoutOuterJestSettings(), ...env },
     timeout: 60_000,
   });
   return { status: run.status, output: `${run.stdout}${run.stderr}` };
@@ -105,16 +100,14 @@ function decode(value: string): string {
   });
 }
 
-/** Parses the XML subset the report uses and throws on anything that is not well formed. */
 export function parseXml(xml: string): Element {
   assert.match(xml, XML_CHARS, 'character XML 1.0 forbids');
-  // Split into tags and text first, then judge each tag, so no spelling of a tag slips between the two.
-  const token = /<([^<>]*)>|([^<]+)/y;
+  const nextTagOrText = /<([^<>]*)>|([^<]+)/y;
   const document: Element = { name: '', attributes: {}, children: [], text: '' };
   const stack = [document];
-  while (token.lastIndex < xml.length) {
-    const at = token.lastIndex;
-    const match = token.exec(xml);
+  while (nextTagOrText.lastIndex < xml.length) {
+    const at = nextTagOrText.lastIndex;
+    const match = nextTagOrText.exec(xml);
     assert.ok(match, `malformed XML at ${at}: ${xml.slice(at, at + 60)}`);
     const [, tag, text] = match;
     if (text !== undefined) {
@@ -136,8 +129,7 @@ export function parseXml(xml: string): Element {
   return document.children[0]!;
 }
 
-/** Applies the rules of SonarQube's GenericTestExecutionReportParser and returns the files and cases. */
-export function readReport(file: string): ReportFile[] {
+export function readReportAsSonarQubeWould(file: string): ReportFile[] {
   const root = parseXml(fs.readFileSync(file, 'utf8'));
   assert.equal(root.name, 'testExecutions');
   assert.equal(root.attributes.version, '1');
@@ -165,5 +157,4 @@ export function readReport(file: string): ReportFile[] {
   });
 }
 
-/** `name -> status` for every case in the report. */
-export const statuses = (report: ReportFile[]): Record<string, string> => Object.fromEntries(report.flatMap((file) => file.cases.map((c) => [c.name, c.status])));
+export const statusByTestName = (report: ReportFile[]): Record<string, string> => Object.fromEntries(report.flatMap((file) => file.cases.map((c) => [c.name, c.status])));

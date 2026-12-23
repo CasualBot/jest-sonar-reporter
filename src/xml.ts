@@ -7,22 +7,22 @@ export interface XmlElement {
   text?: string;
 }
 
-// Anything outside the XML 1.0 `Char` production makes SonarQube reject the whole report.
-const INVALID_XML_CHARS = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+const CHARS_OUTSIDE_XML_1_0 = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
-const clean = (value: string) => stripVTControlCharacters(value).replace(INVALID_XML_CHARS, '');
+const clean = (value: string) => stripVTControlCharacters(value).replace(CHARS_OUTSIDE_XML_1_0, '');
 
-/** True when `value` survives the XML writer unchanged. */
 export const isRepresentable = (value: string): boolean => clean(value) === value;
 
 const escapeWith = (value: string, pattern: RegExp) =>
   clean(value).replace(pattern, (char) => ENTITIES[char] ?? `&#${char.codePointAt(0)};`);
 
-// A parser normalizes raw whitespace in attributes (and raw CR anywhere), so those are encoded.
-const escapeAttribute = (value: string) => escapeWith(value, /[&<>"\t\n\r]/g);
-const escapeText = (value: string) => escapeWith(value, /[&<>\r]/g);
+const MARKUP_AND_WHITESPACE_A_PARSER_WOULD_NORMALIZE_IN_ATTRIBUTES = /[&<>"\t\n\r]/g;
+const MARKUP_AND_CARRIAGE_RETURN_A_PARSER_WOULD_NORMALIZE_IN_TEXT = /[&<>\r]/g;
+
+const escapeAttribute = (value: string) => escapeWith(value, MARKUP_AND_WHITESPACE_A_PARSER_WOULD_NORMALIZE_IN_ATTRIBUTES);
+const escapeText = (value: string) => escapeWith(value, MARKUP_AND_CARRIAGE_RETURN_A_PARSER_WOULD_NORMALIZE_IN_TEXT);
 
 export function toXml({ name, attributes = {}, children = [], text }: XmlElement, indent = ''): string {
   const open = Object.entries(attributes).reduce(

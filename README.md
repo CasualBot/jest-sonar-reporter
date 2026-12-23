@@ -138,11 +138,16 @@ The [changelog](CHANGELOG.md) lists every change.
 
 ```bash
 npm ci
-npm test                  # type check, build, then every test
-npm run test:coverage     # the same, with a 100% coverage gate
-npm run test:integration  # only the real Jest runs against the packed package
-npm run lint              # ESLint, type-aware
+npm test
+npm run test:coverage
+npm run test:integration
+npm run lint
 ```
+
+- `npm test`: type check, build, then every test
+- `npm run test:coverage`: the same, with a 100% coverage gate
+- `npm run test:integration`: only the real Jest runs against the packed package
+- `npm run lint`: ESLint, type-aware
 
 The repository reports its own tests with the reporter: `jest.config.ts` loads the built package by name and writes `coverage/jest-sonar.xml`, which SonarCloud imports. The tests in `integration/` pack the package, install it into temporary projects and run Jest there with the configurations shown above.
 

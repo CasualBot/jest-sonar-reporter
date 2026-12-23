@@ -1,4 +1,3 @@
-// The parts of Jest's types the reporter reads. Declared here so the package needs no dependencies.
 export interface AssertionResult {
   title: string;
   fullName: string;

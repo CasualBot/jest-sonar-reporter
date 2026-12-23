@@ -18,15 +18,12 @@ interface RunReporter {
   onRunComplete(contexts: unknown, results: AggregatedResult): void;
 }
 
-export interface JestSonarReporterConstructor {
-  /** As a `reporters` entry. */
-  new (globalConfig: GlobalConfig, options?: ReporterOptions): RunReporter;
-  /** As a `testResultsProcessor`. */
-  (results: AggregatedResult): AggregatedResult;
-}
+type AsReporter = new (globalConfig: GlobalConfig, options?: ReporterOptions) => RunReporter;
+type AsTestResultsProcessor = (results: AggregatedResult) => AggregatedResult;
 
-// A plain function because Jest calls it with `new` as a reporter and without as a results processor.
-function reporter(
+export type JestSonarReporterConstructor = AsReporter & AsTestResultsProcessor;
+
+function reporterOrResultsProcessor(
   this: RunReporter,
   input: GlobalConfig | AggregatedResult,
   reporterOptions?: ReporterOptions,
@@ -39,9 +36,7 @@ function reporter(
   return undefined;
 }
 
-// TypeScript cannot express one function that is both constructible and callable.
-const JestSonarReporter = reporter as unknown as JestSonarReporterConstructor;
+const JestSonarReporter = reporterOrResultsProcessor as unknown as JestSonarReporterConstructor;
 
 export default JestSonarReporter;
-// `require()` of this package returns the reporter itself, as it did in 2.x.
 export { JestSonarReporter as 'module.exports' };

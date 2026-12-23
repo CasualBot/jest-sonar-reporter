@@ -17,6 +17,7 @@ A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRI
 - `src/xml.ts`: XML writer and escaping
 - `src/types.ts`: the parts of Jest's types that are read
 - `integration/`: Jest tests that install the packed package and run it as a user would, including 2.x regressions
+- `integration/server/`: the CI check that a real SonarQube Server imports the report
 - `jest.config.ts`: reports this repository's tests through the built reporter; `jest.transform.ts` strips types with Node
 - `lib/`: build output, not committed
 
@@ -27,6 +28,7 @@ A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRI
 ## Rules
 
 - No runtime dependencies.
+- Never write code comments. Name and structure code so it explains itself; only a directive a tool requires is allowed.
 - Source runs directly under Node's type stripping: import with `.ts` extensions and use only erasable TypeScript syntax.
 - SonarQube reads one status child per `testCase` and needs whole-millisecond durations.
 - Ask before pushing, publishing or releasing.

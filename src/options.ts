@@ -15,9 +15,10 @@ export interface Options {
   noStackTrace: boolean;
 }
 
-/** What users may pass in: booleans can also be the strings "true" or "false". */
+type BooleanOrBooleanString = boolean | 'true' | 'false';
+
 export type ReporterOptions = {
-  [K in keyof Options]?: Options[K] extends boolean ? boolean | 'true' | 'false' : Options[K];
+  [K in keyof Options]?: Options[K] extends boolean ? BooleanOrBooleanString : Options[K];
 };
 
 const PACKAGE_KEY = '@casualbot/jest-sonar-reporter';
@@ -42,12 +43,11 @@ function envOptions(): ReporterOptions {
   );
 }
 
-/** Options under the package key of the nearest package.json at or above the working directory. */
-function packageOptions(): ReporterOptions {
+function nearestPackageJsonOptions(): ReporterOptions {
   try {
     const file = findPackageJSON('./', pathToFileURL(`${process.cwd()}${path.sep}`));
-    // With no package.json anywhere above, Node hands back the directory itself.
-    if (!file?.endsWith('package.json')) {
+    const foundAPackageJsonRatherThanADirectory = file?.endsWith('package.json');
+    if (!file || !foundAPackageJsonRatherThanADirectory) {
       return {};
     }
     const manifest = JSON.parse(readFileSync(file, 'utf8')) as { [PACKAGE_KEY]?: ReporterOptions } | null;
@@ -60,21 +60,20 @@ function packageOptions(): ReporterOptions {
 
 const isTrue = (value: unknown): boolean => String(value).toLowerCase() === 'true';
 
-/** Precedence, lowest first: defaults, reporter options, package.json, environment. */
 export function resolveOptions(reporterOptions: ReporterOptions = {}): Options {
-  const merged = {
+  const mergedLowestPrecedenceFirst = {
     outputDirectory: process.cwd(),
     outputName: 'jest-sonar.xml',
     ...reporterOptions,
-    ...packageOptions(),
+    ...nearestPackageJsonOptions(),
     ...envOptions(),
   };
   return {
-    ...merged,
-    uniqueOutputName: isTrue(merged.uniqueOutputName),
-    relativePaths: isTrue(merged.relativePaths),
-    reportTestSuiteErrors: isTrue(merged.reportTestSuiteErrors),
-    noStackTrace: isTrue(merged.noStackTrace),
+    ...mergedLowestPrecedenceFirst,
+    uniqueOutputName: isTrue(mergedLowestPrecedenceFirst.uniqueOutputName),
+    relativePaths: isTrue(mergedLowestPrecedenceFirst.relativePaths),
+    reportTestSuiteErrors: isTrue(mergedLowestPrecedenceFirst.reportTestSuiteErrors),
+    noStackTrace: isTrue(mergedLowestPrecedenceFirst.noStackTrace),
   };
 }
 

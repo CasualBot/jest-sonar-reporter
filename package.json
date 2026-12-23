@@ -26,7 +26,10 @@
     "test:coverage": "npm run typecheck && npm run build && node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --coverage",
     "prepack": "npm run build",
     "lint": "eslint .",
-    "test:integration": "npm run build && node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js integration"
+    "test:integration": "npm run build && node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js integration",
+    "sonar:fixture": "npm run build && node integration/server/fixture.ts",
+    "sonar:token": "node integration/server/api.ts token",
+    "sonar:verify": "node integration/server/api.ts verify"
   },
   "repository": {
     "type": "git",

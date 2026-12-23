@@ -14,10 +14,11 @@ npm run test:coverage
 
 Two TypeScript versions are installed on purpose: TypeScript 7 (`tsc`) type checks and builds, and TypeScript 6 is installed as `typescript` for typescript-eslint, which does not support 7 yet.
 
-`npm run test:coverage` runs every test in Jest and reports the run through the built reporter. `npm run test:integration` runs only `integration/`, which packs the package and installs it into temporary projects. Both commands above must pass; CI runs them on every pull request, the integration tests on Windows too. Coverage is held at 100% for statements, lines, branches and functions.
+`npm run test:coverage` runs every test in Jest and reports the run through the built reporter. `npm run test:integration` runs only `integration/`, which packs the package and installs it into temporary projects. Both commands above must pass; CI runs them on every pull request, the integration tests on Windows too. CI also starts a throwaway SonarQube Community Build server, scans a small fixture with the reporter's XML and checks the imported test counts (`integration/server/`). Coverage is held at 100% for statements, lines, branches and functions.
 
 ## Changes
 
+- No code comments, anywhere, including tests, configuration and workflows. Make the code explain itself through names and structure. The only exception is a directive a tool requires to work.
 - Add or update a test for any change in behaviour. Unit tests sit next to the source (`src/*.spec.ts`); `integration/` runs the packed package in real Jest runs. A bug fix gets a test in `integration/regressions.test.ts` named after its issue.
 - The package has no runtime dependencies. Discuss any new dependency, runtime or development, in an issue first.
 - The report must stay readable by SonarQube's generic test execution format ([Server](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/test-coverage/generic-test-data), [Cloud](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/test-coverage/generic-test-data)).

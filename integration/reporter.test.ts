@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from '@jest/globals';
-import { createProject, PACKAGE, readReport, removeProjects, root, runJest, statuses } from './helpers.ts';
+import { createProject, PACKAGE, readReportAsSonarQubeWould, removeProjects, root, runJest, statusByTestName } from './helpers.ts';
 
 afterAll(removeProjects);
 
@@ -16,24 +16,23 @@ const options = { outputDirectory: 'coverage', relativePaths: true };
 const entry = ['default', [PACKAGE, options]];
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
 
-/** The first code block after the README line that starts with `lead`, so the docs are what gets run. */
-function documented(lead: string): string {
+function codeBlockFromReadmeAfter(lead: string): string {
   const block = new RegExp('```\\w+\\n([\\s\\S]*?)```').exec(readme.slice(readme.indexOf(`\n${lead}`)));
   if (!readme.includes(`\n${lead}`) || !block) throw new Error(`no README example after "${lead}"`);
   return block[1]!;
 }
 
 describe('the configurations in the README', () => {
-  const javascript = () => documented('`jest.config.js`');
+  const javascript = () => codeBlockFromReadmeAfter('`jest.config.js`');
   const styles: Record<string, () => Record<string, string>> = {
-    'jest.config.ts': () => ({ 'package.json': '{}', 'jest.config.ts': documented('`jest.config.ts`:') }),
+    'jest.config.ts': () => ({ 'package.json': '{}', 'jest.config.ts': codeBlockFromReadmeAfter('`jest.config.ts`:') }),
     'jest.config.js as an ES module': () => ({ 'package.json': '{"type":"module"}', 'jest.config.js': javascript() }),
     'jest.config.js as CommonJS': () => ({
       'package.json': '{}',
       'jest.config.js': javascript().replace('export default', 'module.exports ='),
     }),
-    'the package.json jest key': () => ({ 'package.json': documented('`package.json`:') }),
-    testResultsProcessor: () => ({ 'package.json': documented('`testResultsProcessor` still works') }),
+    'the package.json jest key': () => ({ 'package.json': codeBlockFromReadmeAfter('`package.json`:') }),
+    testResultsProcessor: () => ({ 'package.json': codeBlockFromReadmeAfter('`testResultsProcessor` still works') }),
   };
 
   it.each(Object.entries(styles))('writes a valid report from %s', (_, files) => {
@@ -42,9 +41,9 @@ describe('the configurations in the README', () => {
     const run = runJest(project);
 
     expect(run.output).toContain('1 failed');
-    const report = readReport(path.join(project, 'coverage', 'jest-sonar.xml'));
+    const report = readReportAsSonarQubeWould(path.join(project, 'coverage', 'jest-sonar.xml'));
     expect(report.map((file) => file.path)).toEqual(['sum.test.js']);
-    expect(statuses(report)).toEqual({ 'sum adds': 'passed', 'sum fails': 'failure' });
+    expect(statusByTestName(report)).toEqual({ 'sum adds': 'passed', 'sum fails': 'failure' });
   });
 });
 
@@ -54,7 +53,7 @@ describe('other ways to configure it', () => {
 
     runJest(project, ['--reporters=default', `--reporters=${PACKAGE}`]);
 
-    expect(statuses(readReport(path.join(project, 'jest-sonar.xml')))).toEqual({ 'sum adds': 'passed', 'sum fails': 'failure' });
+    expect(statusByTestName(readReportAsSonarQubeWould(path.join(project, 'jest-sonar.xml')))).toEqual({ 'sum adds': 'passed', 'sum fails': 'failure' });
   });
 
   it('lets environment variables override the configuration', () => {
@@ -62,7 +61,7 @@ describe('other ways to configure it', () => {
 
     runJest(project, [], { JEST_SONAR_OUTPUT_FILE: '<rootDir>/out/env.xml' });
 
-    expect(readReport(path.join(project, 'out', 'env.xml'))).toHaveLength(1);
+    expect(readReportAsSonarQubeWould(path.join(project, 'out', 'env.xml'))).toHaveLength(1);
   });
 });
 
@@ -71,7 +70,7 @@ describe('awkward cases', () => {
   const run = (files: Record<string, string>, jestConfig: object = config) => {
     const project = createProject({ 'package.json': { jest: jestConfig }, ...files });
     runJest(project);
-    return readReport(path.join(project, 'coverage', 'jest-sonar.xml'));
+    return readReportAsSonarQubeWould(path.join(project, 'coverage', 'jest-sonar.xml'));
   };
 
   it('escapes markup and drops control characters in names and messages', () => {
@@ -82,7 +81,7 @@ describe('awkward cases', () => {
       `,
     });
 
-    expect(statuses(report)).toEqual({ '<a> & "b" ]]>  red 🎉': 'passed', throws: 'failure' });
+    expect(statusByTestName(report)).toEqual({ '<a> & "b" ]]>  red 🎉': 'passed', throws: 'failure' });
     expect(report[0]!.cases[1]!.message).toBe('Error: </failure> & \u0001 done'.replace('\u0001', ''));
   });
 
@@ -101,19 +100,19 @@ describe('awkward cases', () => {
       },
     );
 
-    expect(statuses(report)).toEqual({ 'in one': 'passed', 'in two': 'passed' });
+    expect(statusByTestName(report)).toEqual({ 'in one': 'passed', 'in two': 'passed' });
   });
 
   it('reports a file that cannot be loaded as an error', () => {
     const report = run({ 'broken.test.js': 'this is not javascript', 'ok.test.js': "it('ok', () => {});" });
 
-    expect(statuses(report)).toEqual({ 'broken.test.js': 'error', ok: 'passed' });
+    expect(statusByTestName(report)).toEqual({ 'broken.test.js': 'error', ok: 'passed' });
   });
 
   it('reports a hook that fails after the tests passed', () => {
     const report = run({ 'hook.test.js': "afterAll(() => { throw new Error('teardown'); }); it('ok', () => {});" });
 
-    expect(statuses(report)).toEqual({ ok: 'passed', 'hook.test.js': 'error' });
+    expect(statusByTestName(report)).toEqual({ ok: 'passed', 'hook.test.js': 'error' });
   });
 
   it('reports a retried test once, with its final result', () => {
@@ -148,7 +147,7 @@ describe('awkward cases', () => {
     expect(names.filter((name) => name.startsWith('table '))).toEqual(
       [1, 2].flatMap((row) => ['x', 'y'].flatMap((column) => [true, false].map((cell) => `table ${row} column ${column} cell ${cell}`))),
     );
-    expect(statuses(report)).toMatchObject({
+    expect(statusByTestName(report)).toMatchObject({
       'left same title': 'passed',
       'right same title': 'failure',
       'outer skipped inner never': 'skipped',

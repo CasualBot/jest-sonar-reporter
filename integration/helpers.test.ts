@@ -1,4 +1,3 @@
-// The integration tests trust this reader to reject bad reports, so it is tested too.
 import { expect, it } from '@jest/globals';
 import { parseXml } from './helpers.ts';
 
