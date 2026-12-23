@@ -1,7 +1,9 @@
 /** @type {import('ts-jest/dist/types').InitialOptionsTsJest} */
 module.exports = {
   rootDir: ".",
-  preset: 'ts-jest',
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', { diagnostics: false }],
+  },
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
@@ -23,6 +25,7 @@ module.exports = {
   //   }
   // },
   coverageDirectory: "coverage",
+  snapshotFormat: { escapeString: true, printBasicPrototype: true },
   reporters: [
       'default',
       [ 

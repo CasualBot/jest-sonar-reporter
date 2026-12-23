@@ -20,3 +20,4 @@ src/
 .*
 CHANGELOG*
 RELEASE.md
+eslint.config.js
