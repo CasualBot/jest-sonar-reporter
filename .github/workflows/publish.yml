@@ -21,7 +21,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     name: Publish (${{ inputs.bump }})
-    if: github.actor == 'CasualBot' && github.ref == 'refs/heads/main'
+    if: github.actor == 'CasualBot' && github.ref == 'refs/heads/2.x'
     permissions:
       id-token: write
       contents: write
@@ -58,7 +58,7 @@ jobs:
         run: npm run build
 
       - name: Publish to npm
-        run: npm publish ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: npm publish --tag latest-2 ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           NPM_CONFIG_PROVENANCE: true
 
