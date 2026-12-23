@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { createProject, PACKAGE, readReportAsSonarQubeWould, root, runJest, statusByTestName } from './helpers.ts';
+import { createProject, PACKAGE, readReportAsSonarQubeWould, removeProjects, root, runJest, statusByTestName } from './helpers.ts';
 
 const FIXTURE_DIRECTORY = path.join(root, 'sonar-fixture');
 const FIXTURE_PROJECT_KEY = 'jest-sonar-reporter-fixture';
@@ -96,7 +96,14 @@ async function verifyImportedMeasures(): Promise<void> {
 }
 
 const commands: Record<string, () => void | Promise<void>> = {
-  fixture: createFixtureReport,
+  fixture: () => {
+    try {
+      createFixtureReport();
+    } finally {
+      removeProjects();
+      fs.rmSync(path.join(FIXTURE_DIRECTORY, 'node_modules'), { recursive: true, force: true });
+    }
+  },
   token: createScannerToken,
   verify: verifyImportedMeasures,
 };

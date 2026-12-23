@@ -29,7 +29,7 @@ function singleStatusSonarQubeReads(result: AssertionResult, options: Options): 
 function testCase(result: AssertionResult, options: Options): XmlElement {
   return {
     name: 'testCase',
-    attributes: { name: result.fullName || result.title, duration: wholeMilliseconds(result.duration) },
+    attributes: { name: stripVTControlCharacters(result.fullName || result.title), duration: wholeMilliseconds(result.duration) },
     children: singleStatusSonarQubeReads(result, options),
   };
 }

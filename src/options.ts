@@ -21,6 +21,7 @@ export type ReporterOptions = {
   [K in keyof Options]?: Options[K] extends boolean ? BooleanOrBooleanString : Options[K];
 };
 
+const ROOT_DIR = '<rootDir>';
 const PACKAGE_KEY = '@casualbot/jest-sonar-reporter';
 
 const ENV_OPTIONS = {
@@ -77,9 +78,9 @@ export function resolveOptions(reporterOptions: ReporterOptions = {}): Options {
 }
 
 export function resolveOutputPath(options: Options, rootDir: string): string {
-  const fromRoot = (file: string) => file.replace(/^<rootDir>/, () => rootDir);
+  const fromRoot = (file: string) => (file.startsWith(ROOT_DIR) ? path.join(rootDir, file.slice(ROOT_DIR.length)) : file);
   if (options.outputFile) {
-    return path.normalize(fromRoot(options.outputFile));
+    return fromRoot(options.outputFile);
   }
   const name = options.uniqueOutputName ? `jest-sonar-reporter-${randomUUID()}.xml` : options.outputName;
   return path.join(fromRoot(options.outputDirectory), name);

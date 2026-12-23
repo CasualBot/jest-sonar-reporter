@@ -123,4 +123,18 @@ describe('buildReport', () => {
     assert.match(String(warn.mock.calls[0]?.[0]), /a\\u0001\.spec\.ts/);
     jest.restoreAllMocks();
   });
+
+  it('keeps a path holding a terminal sequence that XML can carry', () => {
+    const name = 'src/a\u009b31m.spec.ts';
+
+    const xml = buildReport(results([], { testFilePath: path.resolve(name) }), options());
+
+    assert.ok(xml.includes(`<file path="${path.normalize(name)}"/>`), xml);
+  });
+
+  it('drops colour codes from test names', () => {
+    const xml = buildReport(results([assertion({ fullName: '\u001b[31mred\u001b[39m ok' })]), options());
+
+    assert.ok(xml.includes('<testCase name="red ok" duration="5"/>'), xml);
+  });
 });

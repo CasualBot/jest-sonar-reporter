@@ -1,5 +1,3 @@
-import { stripVTControlCharacters } from 'node:util';
-
 export interface XmlElement {
   name: string;
   attributes?: Record<string, string | number>;
@@ -11,7 +9,7 @@ const CHARS_OUTSIDE_XML_1_0 = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
-const clean = (value: string) => stripVTControlCharacters(value).replace(CHARS_OUTSIDE_XML_1_0, '');
+const clean = (value: string) => value.replace(CHARS_OUTSIDE_XML_1_0, '');
 
 export const isRepresentable = (value: string): boolean => clean(value) === value;
 

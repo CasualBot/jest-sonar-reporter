@@ -13,13 +13,13 @@ For maintainers and agents. 2.x and 3.x are released independently, each from it
 | Node used by the workflow | 26 | 24 |
 | Install | `npm install @casualbot/jest-sonar-reporter` | `npm install @casualbot/jest-sonar-reporter@latest-2` |
 
-The workflow stops before publishing if the new version is outside the branch's line, so a 2.x release cannot take `latest` and the git tags cannot collide.
+The workflow stops before publishing if the new version is outside the branch's line, so a 2.x release cannot take `latest` and the git tags cannot collide. Before releasing, check that `publish.yml` on that branch has the "Refuse a version outside" step.
 
 ## Requirements
 
 - Run the workflow as `CasualBot`. For anyone else the job is skipped.
 - The `PERSONAL_ACCESS_TOKEN` repository secret must be able to push to the branch.
-- The workflow has no npm token. It relies on npm trusted publishing being set up for `publish.yml` in this repository.
+- The workflow has no npm token. npm trusted publishing is set up for `publish.yml`, so keep that filename on both branches.
 
 ## Before
 
@@ -67,4 +67,12 @@ A published version number can never be used again, so fix forward. These comman
 
 Unpublishing is limited by npm's [unpublish policy](https://docs.npmjs.com/policies/unpublish/) and should be a last resort, for example for a leaked secret. Revoke the secret first.
 
-**Published but not pushed:** if the npm publish worked and the last step failed, the branch is missing the release. On an up-to-date branch run `npm version <version> -m "chore: release v%s"` and `git push --follow-tags` before releasing again.
+**Published but not pushed:** if the npm publish worked and the last step failed, the branch is missing the release, and may have moved on since. Tag the commit the workflow run shows, not the tip of the branch:
+
+```bash
+git checkout <commit the run used>
+npm version <version> -m "chore: release v%s"
+git push origin v<version>
+git checkout <branch> && git pull
+git merge v<version> && git push
+```

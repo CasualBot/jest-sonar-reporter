@@ -92,7 +92,11 @@ describe('resolveOutputPath', () => {
   });
 
   it('lets outputFile override the directory and name', () => {
-    assert.equal(resolve({ outputFile: 'a/b.xml', outputName: 'ignored.xml' }), path.join('a', 'b.xml'));
+    assert.equal(resolve({ outputFile: 'a/b.xml', outputName: 'ignored.xml' }), 'a/b.xml');
+  });
+
+  it('leaves a literal outputFile for the filesystem to resolve, so symlinked parents work as in 2.x', () => {
+    assert.equal(resolve({ outputFile: 'link/../report.xml' }), 'link/../report.xml');
   });
 
   it('makes a unique name on request', () => {

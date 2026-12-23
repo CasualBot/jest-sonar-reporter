@@ -19,8 +19,8 @@ describe('toXml', () => {
       '<testCase name="t">x ]]&gt; &lt;y&gt; &amp; "z"&#13;\n</testCase>');
   });
 
-  it('drops colour codes and characters XML 1.0 forbids', () => {
+  it('drops only the characters XML 1.0 forbids', () => {
     assert.equal(toXml(testCase(`\u001b[31mred\u001b[39m\u0000\u0008\uFFFE${String.fromCharCode(0xd800)} ok 🎉`)), 
-      '<testCase name="red ok 🎉"/>');
+      '<testCase name="[31mred[39m ok 🎉"/>');
   });
 });
