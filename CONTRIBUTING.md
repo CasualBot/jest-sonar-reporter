@@ -20,7 +20,7 @@ Two TypeScript versions are installed on purpose: TypeScript 7 (`tsc`) type chec
 
 - Add or update a test for any change in behaviour. Unit tests sit next to the source (`src/*.spec.ts`); `integration/` runs the packed package in real Jest runs. A bug fix gets a test in `integration/regressions.test.ts` named after its issue.
 - The package has no runtime dependencies. Discuss any new dependency, runtime or development, in an issue first.
-- The report must stay readable by SonarQube's generic test execution format ([Server](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/test-coverage/generic-test-data), [Cloud](https://docs.sonarsource.com/sonarqube-cloud/enriching/test-coverage/generic-test-data)).
+- The report must stay readable by SonarQube's generic test execution format ([Server](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/test-coverage/generic-test-data), [Cloud](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/test-coverage/generic-test-data)).
 - Use [Conventional Commits](https://www.conventionalcommits.org/), and mark breaking changes with `!` and a `BREAKING CHANGE:` footer.
 - Keep `README.md` and `CHANGELOG.md` current. Do not bump the version: the publish workflow does.
 
