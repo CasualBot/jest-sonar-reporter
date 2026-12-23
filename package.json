@@ -22,10 +22,11 @@
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && npm run build && node --test \"src/**/*.spec.ts\"",
+    "test": "npm run typecheck && npm run build && node --test \"src/**/*.spec.ts\" && npm run test:integration",
     "test:coverage": "npm run typecheck && npm run build && node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.spec.ts\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"src/**/*.spec.ts\"",
     "prepack": "npm run build",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:integration": "npm run build && node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js"
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,116 @@
+const path = require('node:path');
+const { reporter, createProject, removeProjects, runJest, readReport, statuses } = require('./helpers.cjs');
+
+afterAll(removeProjects);
+
+const sum = `
+describe('sum', () => {
+  it('adds', () => expect(1 + 1).toBe(2));
+  it('fails', () => expect(1).toBe(2));
+});
+`;
+
+const options = { outputDirectory: 'coverage', relativePaths: true };
+const entry = ['default', [reporter, options]];
+const literal = JSON.stringify(entry);
+
+describe('configuration styles', () => {
+  const styles = {
+    'package.json jest key': { 'package.json': { jest: { transform: {}, reporters: entry } } },
+    'jest.config.js': { 'package.json': {}, 'jest.config.js': `module.exports = { transform: {}, reporters: ${literal} };` },
+    'jest.config.mjs': { 'package.json': {}, 'jest.config.mjs': `export default { transform: {}, reporters: ${literal} };` },
+    'jest.config.ts': {
+      'package.json': {},
+      'jest.config.ts': `const config: { transform: object; reporters: any[] } = { transform: {}, reporters: ${literal} };\nexport default config;`,
+    },
+    'testResultsProcessor with the package.json key': {
+      'package.json': { jest: { transform: {}, testResultsProcessor: reporter }, '@casualbot/jest-sonar-reporter': options },
+    },
+  };
+
+  it.each(Object.entries(styles))('writes a valid report from %s', (_, files) => {
+    const project = createProject({ ...files, 'sum.test.js': sum });
+
+    const run = runJest(project);
+
+    expect(run.output).toContain('1 failed');
+    const report = readReport(path.join(project, 'coverage', 'jest-sonar.xml'));
+    expect(report.map((file) => file.path)).toEqual(['sum.test.js']);
+    expect(statuses(report)).toEqual({ 'sum adds': 'passed', 'sum fails': 'failure' });
+  });
+
+  it('writes a valid report when named on the command line', () => {
+    const project = createProject({ 'package.json': { jest: { transform: {} } }, 'sum.test.js': sum });
+
+    runJest(project, ['--reporters=default', `--reporters=${reporter}`]);
+
+    expect(statuses(readReport(path.join(project, 'jest-sonar.xml')))).toEqual({ 'sum adds': 'passed', 'sum fails': 'failure' });
+  });
+
+  it('lets environment variables override the configuration', () => {
+    const project = createProject({ 'package.json': { jest: { transform: {}, reporters: entry } }, 'sum.test.js': sum });
+
+    runJest(project, [], { JEST_SONAR_OUTPUT_FILE: '<rootDir>/out/env.xml' });
+
+    expect(readReport(path.join(project, 'out', 'env.xml'))).toHaveLength(1);
+  });
+});
+
+describe('awkward cases', () => {
+  const config = { transform: {}, reporters: [[reporter, { ...options, reportTestSuiteErrors: true }]] };
+  const run = (files, jestConfig = config) => {
+    const project = createProject({ 'package.json': { jest: jestConfig }, ...files });
+    runJest(project);
+    return readReport(path.join(project, 'coverage', 'jest-sonar.xml'));
+  };
+
+  it('escapes markup and drops control characters in names and messages', () => {
+    const report = run({
+      'odd.test.js': `
+        it('<a> & "b" ]]> \\u0000\\u0007 \\u001b[31mred\\u001b[0m 🎉', () => {});
+        it('throws', () => { throw new Error('</failure> & \\u0001 done'); });
+      `,
+    });
+
+    expect(statuses(report)).toEqual({ '<a> & "b" ]]>  red 🎉': 'passed', throws: 'failure' });
+    expect(report[0].cases[1].message).toBe('Error: </failure> & \u0001 done'.replace('\u0001', ''));
+  });
+
+  it('reports every file', () => {
+    const report = run({ 'a.test.js': "it('a', () => {});", 'nested/b.test.js': "it('b', () => {});" });
+
+    expect(report.map((file) => file.path).sort()).toEqual(['a.test.js', path.join('nested', 'b.test.js')]);
+  });
+
+  it('reports every project of a multi-project run', () => {
+    const report = run(
+      { 'one/a.test.js': "it('in one', () => {});", 'two/b.test.js': "it('in two', () => {});" },
+      {
+        reporters: config.reporters,
+        projects: ['one', 'two'].map((name) => ({ displayName: name, rootDir: name, transform: {} })),
+      },
+    );
+
+    expect(statuses(report)).toEqual({ 'in one': 'passed', 'in two': 'passed' });
+  });
+
+  it('reports a file that cannot be loaded as an error', () => {
+    const report = run({ 'broken.test.js': 'this is not javascript', 'ok.test.js': "it('ok', () => {});" });
+
+    expect(statuses(report)).toEqual({ 'broken.test.js': 'error', ok: 'passed' });
+  });
+
+  it('reports a hook that fails after the tests passed', () => {
+    const report = run({ 'hook.test.js': "afterAll(() => { throw new Error('teardown'); }); it('ok', () => {});" });
+
+    expect(statuses(report)).toEqual({ ok: 'passed', 'hook.test.js': 'error' });
+  });
+
+  it('reports a retried test once, with its final result', () => {
+    const report = run({
+      'retry.test.js': "jest.retryTimes(2); let n = 0; it('flaky', () => expect(++n).toBe(2));",
+    });
+
+    expect(report[0].cases).toEqual([expect.objectContaining({ name: 'flaky', status: 'passed' })]);
+  });
+});

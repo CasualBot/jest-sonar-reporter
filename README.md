@@ -137,7 +137,8 @@ The [changelog](CHANGELOG.md) lists every change.
 ```bash
 npm ci
 npm test                # type check, build, unit and end-to-end tests
-npm run test:coverage   # the same, with a 100% coverage gate
+npm run test:coverage   # unit tests with a 100% coverage gate
+npm run test:integration  # real Jest runs against the built package
 npm run lint            # ESLint, type-aware
 ```
 

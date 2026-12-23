@@ -5,7 +5,8 @@ A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRI
 ## Commands
 
 - `npm run lint`: ESLint with type-aware typescript-eslint
-- `npm test`: type check, build, tests
+- `npm test`: type check, build, unit and integration tests
+- `npm run test:integration`: Jest runs against the built package; this run writes its own report with the reporter
 - `npm run test:coverage`: the same, with the 100% gate
 
 ## Layout
@@ -15,6 +16,7 @@ A Jest reporter that writes SonarQube's generic test execution XML. Read `CONTRI
 - `src/report.ts`: Jest results to the SonarQube report
 - `src/xml.ts`: XML writer and escaping
 - `src/types.ts`: the parts of Jest's types that are read
+- `integration/`: Jest tests of the built package, including 2.x regressions
 - `lib/`: build output, not committed
 
 ## Two TypeScripts
