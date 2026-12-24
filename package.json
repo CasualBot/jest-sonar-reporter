@@ -17,16 +17,20 @@
   ],
   "main": "lib/index.js",
   "files": [
-    "lib",
-    "lib/src"
+    "lib"
   ],
   "scripts": {
-    "test": "tsc --module commonjs && jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "tsc --module commonjs && jest --coverage",
-    "build": "tsc --module commonjs",
-    "lint": "eslint . -c .eslintrc.js --quiet",
-    "lint:coverage": "eslint . -c .eslintrc.js -f json-relative -o ./coverage/eslint.json"
+    "build": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run typecheck && npm run build && npm run jest --",
+    "test:coverage": "npm test -- --coverage",
+    "prepack": "npm run build",
+    "lint": "eslint .",
+    "test:integration": "npm run build && npm run jest -- integration",
+    "sonar:fixture": "npm run build && node integration/sonarqube-server.ts fixture",
+    "sonar:token": "node integration/sonarqube-server.ts token",
+    "sonar:verify": "node integration/sonarqube-server.ts verify",
+    "jest": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js"
   },
   "repository": {
     "type": "git",
@@ -43,41 +47,35 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=26.0.0"
+  },
+  "type": "module",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "jest": "^30.0.0"
   },
   "devDependencies": {
-    "@babel/cli": "7.16.0",
-    "@babel/core": "7.16.0",
-    "@babel/plugin-transform-modules-commonjs": "7.16.0",
-    "@babel/plugin-transform-typescript": "7.16.1",
-    "@babel/preset-env": "7.16.4",
-    "@babel/preset-typescript": "7.16.0",
-    "@types/jest": "27.0.3",
-    "@types/mkdirp": "1.0.2",
-    "@types/node": "16.11.12",
-    "@types/xml": "1.0.6",
-    "@typescript-eslint/eslint-plugin": "^5.6.0",
-    "@typescript-eslint/parser": "^5.6.0",
-    "babel-eslint": "^10.1.0",
-    "babel-jest": "27.4.2",
-    "eslint": "^8.4.1",
-    "eslint-config-prettier": "8.3.0",
-    "eslint-formatter-json-relative": "^0.1.0",
-    "eslint-plugin-import": "^2.25.3",
-    "eslint-plugin-jest": "^25.3.0",
-    "eslint-plugin-prettier": "4.0.0",
-    "eslint-plugin-react": "^7.27.1",
-    "jest": "27.4.3",
-    "prettier": "2.5.1",
-    "strip-ansi": "^7.0.1",
-    "ts-jest": "^27.1.1",
-    "typescript": "^4.5.3"
-  },
-  "dependencies": {
-    "mkdirp": "1.0.4",
-    "xml": "1.0.1"
+    "@eslint/js": "^10.0.1",
+    "@jest/globals": "^30.5.2",
+    "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "eslint": "^10.17.0",
+    "jest": "^30.5.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0"
   },
   "overrides": {
-    "@tootallnate/once": "^3.0.1"
+    "glob": "^14.0.9",
+    "minimatch": "^11.0.22"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false
   }
 }

@@ -1,3 +1,26 @@
+# 3.0.0
+
+A rewrite in TypeScript. 2.x stays available for older Node and Jest versions. Built with TypeScript 7.1; tests run on Jest and are reported by this reporter.
+
+## Breaking changes
+- Requires Node 26 or later and Jest 30 (`peerDependencies`).
+- The package is now an ES module. `require()` still returns the reporter.
+- Removed `formatForSonar56` (`JEST_SONAR_56_FORMAT`): the `<unitTest>` root is deprecated by SonarQube.
+- Removed options that 2.x accepted but never applied to the report: `suiteName`, `suiteNameTemplate`, `classNameTemplate`, `titleTemplate`, `ancestorSeparator`, `addFileAttribute`, `includeConsoleOutput`, `includeShortConsoleOutput`, `usePathForSuiteName`, `testSuitePropertiesFile` and their environment variables.
+- A boolean option is on only for `true` or `"true"`. In 2.x, `formatForSonar56` (and `relativePaths` up to 2.7.1) was on for any non-empty string, including `"false"`.
+- A failed test now has one `<failure>` element holding every message. SonarQube reads only the first.
+- Importing deep paths such as `lib/src/...` is no longer possible.
+
+## Fixes
+- Control characters in test names or failure messages no longer make SonarQube reject the whole report. A test file whose own path has such characters is left out with a warning.
+- `reportTestSuiteErrors`, `noStackTrace` and `uniqueOutputName: true` (as a boolean) now work.
+- `disabled` tests are reported as skipped instead of passed.
+- Durations are always whole, non-negative milliseconds.
+- With `reportTestSuiteErrors`, a failure after the tests ran (such as a throwing `afterAll`) is reported.
+- As a `testResultsProcessor`, `<rootDir>` now means the current directory instead of a folder literally named `<rootDir>`.
+- No runtime dependencies (`xml` and `mkdirp` are gone).
+- Linting uses ESLint 10 with type-aware typescript-eslint, which runs on TypeScript 6 installed beside TypeScript 7.
+
 # 2.4.0 
 - Fix package name in README (scanner -> reporter) #23
 - Add files to solve NPM 10 lib/src strip problem #22
