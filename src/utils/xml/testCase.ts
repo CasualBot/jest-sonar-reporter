@@ -1,16 +1,17 @@
 import { failure } from "./failure";
+import { xmlText } from "./xmlText";
 
 export const testCase = (testResult: any): any => {
   let failures;
   const aTestCase = {
     _attr: {
-      name: testResult.fullName || testResult.title,
+      name: xmlText(testResult.fullName || testResult.title || ''),
       duration: testResult.duration || 0
     }
   }
 
   if (testResult.status === 'failed') {
-    failures = testResult.failureMessages.map(failure)
+    failures = failure(testResult.failureMessages.join('\n\n'))
     return {testCase: [aTestCase].concat(failures)}
   } else if (testResult.status === 'pending' || testResult.status === 'skipped' || testResult.status === 'todo') {
     return {
